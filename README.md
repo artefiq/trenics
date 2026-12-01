@@ -74,9 +74,16 @@ flowchart TD
 ## Getting started
 
 1. Clone the repo and open `Trenics.xcodeproj` in Xcode.
-2. Choose the **Trenics** scheme and an iOS 26 simulator or device, then run.
-3. Create an API key in App Store Connect under **Users and Access → Integrations → App Store Connect API**, with **Admin** access. Download the `.p8` file; Apple only lets you download it once.
-4. In the app, enter the Issuer ID, Key ID and the contents of the `.p8` file. The in-app guide walks through each step.
+2. To run on a real iPhone, set your signing team once. Simulator builds skip this step.
+
+   ```bash
+   echo 'DEVELOPMENT_TEAM = YOUR_TEAM_ID' > Config/Signing.local.xcconfig
+   ```
+
+   Find your team ID in Xcode → Settings → Accounts. This file is git-ignored, so each developer keeps their own. Don't set the team in **Signing & Capabilities**: Xcode saves that choice to the shared project file.
+3. Choose the **Trenics** scheme and an iOS 26 simulator or device, then run.
+4. Create an API key in App Store Connect under **Users and Access → Integrations → App Store Connect API**, with **Admin** access. Download the `.p8` file; Apple only lets you download it once.
+5. In the app, enter the Issuer ID, Key ID and the contents of the `.p8` file. The in-app guide walks through each step.
 
 > [!NOTE]
 > On a new key, Apple can take **24–48 hours** to start producing analytics reports. Reviews show up right away; impressions and retention fill in once Apple's reports are ready.
@@ -84,6 +91,8 @@ flowchart TD
 ## Project structure
 
 ```text
+Config/
+└── Signing.xcconfig      # shared signing; includes your Signing.local.xcconfig
 Trenics/
 ├── TrenicsApp.swift      # entry point: onboarding or dashboard
 ├── Models/               # API resources and view models for metrics
