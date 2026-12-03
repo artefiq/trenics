@@ -40,7 +40,7 @@ enum DashboardMetricsLoader {
         let fetcher = AnalyticsReportFetcher(session: session)
 
         var metrics = AppDashboardMetrics(id: app.id, appName: app.attributes.name)
-        var failures: [String] = []
+        var failures: [Error] = []
 
         // The three are independent, so one stalling doesn't hold up the others.
         async let discovery = table(fetcher, .discovery)
@@ -57,7 +57,7 @@ enum DashboardMetricsLoader {
                 current: impressions.current, previous: impressions.previous
             )?.change
         case .failure(let error):
-            failures.append(error.localizedDescription)
+            failures.append(error)
         }
 
         switch retentionResult {
@@ -68,7 +68,7 @@ enum DashboardMetricsLoader {
                 metrics.retentionDeltaPoints = (current - previous) * 100
             }
         case .failure(let error):
-            failures.append(error.localizedDescription)
+            failures.append(error)
         }
 
         switch reviewResult {
@@ -76,13 +76,18 @@ enum DashboardMetricsLoader {
             metrics.reviewAverage = stats.average
             metrics.reviewDelta = stats.delta
         case .failure(let error):
-            failures.append(error.localizedDescription)
+            failures.append(error)
         }
 
         // Only surface an error when nothing at all came back; a partial card is
         // more useful than an error message.
         if !metrics.hasAnyValue {
-            metrics.errorMessage = failures.first ?? "No data available for this app yet."
+            metrics.errorMessage = failures.first.map(UserFacingError.message(for:)) ?? "No data available for this app yet."
+            if failures.contains(where: UserFacingError.isConnectionProblem) {
+                // Offline, rate limited or a rejected key: not worth keeping for
+                // the rest of the day, so the next load asks Apple again.
+                return Loaded(metrics: metrics, fetchedAt: Date())
+            }
         }
 
         let fetchedAt = await cache.save(metrics, key: key)

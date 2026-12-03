@@ -47,15 +47,43 @@ extension AppStoreConnectAPI {
 }
 
 final class AppStoreConnectClient: AppStoreConnectAPI {
-    private let issuerId: String
-    private let keyId: String
-    private let privateKeyPEM: String
-    private let baseURL = "https://api.appstoreconnect.apple.com/v1"
+    /// Apple's analytics downloads can be slow, but a request that hasn't
+    /// answered in this long is better reported than left spinning.
+    static let requestTimeout: TimeInterval = 30
 
-    init(issuerId: String, keyId: String, privateKeyPEM: String) {
-        self.issuerId = issuerId
-        self.keyId = keyId
-        self.privateKeyPEM = privateKeyPEM
+    /// The session the app uses: `.shared`'s settings with a 30 second
+    /// request timeout instead of 60.
+    static let defaultSession: URLSession = {
+        let configuration = URLSessionConfiguration.default
+        configuration.timeoutIntervalForRequest = requestTimeout
+        return URLSession(configuration: configuration)
+    }()
+
+    private let baseURL = "https://api.appstoreconnect.apple.com/v1"
+    private let session: URLSession
+    private let connection: AccountConnection
+    private let retryPolicy: RetryPolicy
+    private let sleep: (TimeInterval) async throws -> Void
+
+    /// - Parameters:
+    ///   - session: tests pass one whose `protocolClasses` stub the network.
+    ///   - connection: the limiter and token cache to use. Defaults to the
+    ///     one shared by every client with the same credentials.
+    ///   - sleep: how to wait between retries; tests skip the real wait.
+    init(
+        issuerId: String,
+        keyId: String,
+        privateKeyPEM: String,
+        session: URLSession = AppStoreConnectClient.defaultSession,
+        connection: AccountConnection? = nil,
+        retryPolicy: RetryPolicy = .standard,
+        sleep: @escaping (TimeInterval) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }
+    ) {
+        self.session = session
+        self.connection = connection
+            ?? AccountConnection.shared(issuerId: issuerId, keyId: keyId, privateKeyPEM: privateKeyPEM)
+        self.retryPolicy = retryPolicy
+        self.sleep = sleep
     }
 
     convenience init(account: APIAccount) {
@@ -154,10 +182,6 @@ final class AppStoreConnectClient: AppStoreConnectAPI {
 
     // MARK: Plumbing
 
-    private func makeToken() throws -> String {
-        try AppStoreConnectJWT.generate(issuerId: issuerId, keyId: keyId, privateKeyPEM: privateKeyPEM)
-    }
-
     /// Follows `links.next` until it runs out or `maxPages` is reached.
     private func fetchAllPages<T: Codable>(from first: String, maxPages: Int) async throws -> [T] {
         var results: [T] = []
@@ -180,22 +204,43 @@ final class AppStoreConnectClient: AppStoreConnectAPI {
         authorized: Bool = true
     ) async throws -> Data {
         guard let url = URL(string: urlString) else { throw APIError.invalidURL }
-        var req = URLRequest(url: url)
-        req.httpMethod = method
-        if authorized {
-            req.setValue("Bearer \(try makeToken())", forHTTPHeaderField: "Authorization")
-        }
-        if let body {
-            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            req.httpBody = body
-        }
-        let (data, response) = try await URLSession.shared.data(for: req)
-        guard let http = response as? HTTPURLResponse else { throw APIError.noData }
-        guard (200..<300).contains(http.statusCode) else {
+        var retry = 0
+        while true {
+            // The slot is held only while a request is out, not during the
+            // backoff, so one rate-limited call doesn't block the others.
+            let (data, http) = try await connection.limiter.run {
+                var req = URLRequest(url: url, timeoutInterval: Self.requestTimeout)
+                req.httpMethod = method
+                if authorized {
+                    req.setValue("Bearer \(try connection.tokens.token())", forHTTPHeaderField: "Authorization")
+                }
+                if let body {
+                    req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                    req.httpBody = body
+                }
+                let (data, response) = try await session.data(for: req)
+                guard let http = response as? HTTPURLResponse else { throw APIError.noData }
+                return (data, http)
+            }
+            if (200..<300).contains(http.statusCode) {
+                return data
+            }
+            retry += 1
+            if retryPolicy.shouldRetry(status: http.statusCode, method: method),
+               let wait = retryPolicy.delay(
+                   beforeRetry: retry,
+                   retryAfter: http.value(forHTTPHeaderField: "Retry-After")
+               ) {
+                try await sleep(wait)
+                continue
+            }
+            if authorized, http.statusCode == 401 {
+                // Sign a new token next time, in case this one was the problem.
+                connection.tokens.invalidate()
+            }
             let message = String(data: data, encoding: .utf8) ?? "Unknown error"
             throw APIError.httpError(http.statusCode, message)
         }
-        return data
     }
 
     private func decode<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {

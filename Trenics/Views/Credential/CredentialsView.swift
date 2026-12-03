@@ -172,6 +172,17 @@ struct CredentialsView: View {
             )
         )
 
+        // Signing a throwaway token is the cheapest way to know the key will
+        // work, and it catches a bad paste here instead of on the dashboard.
+        do {
+            _ = try AppStoreConnectJWT.generate(
+                issuerId: account.issuerId, keyId: account.keyId, privateKeyPEM: account.privateKeyPEM
+            )
+        } catch {
+            errorMessage = UserFacingError.badKey
+            return
+        }
+
         do {
             if existingAccount != nil {
                 try accountsStore.updateAccount(account)

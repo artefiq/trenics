@@ -107,7 +107,7 @@ final class ReviewsPageModel: ObservableObject {
     @Published private(set) var lastUpdated: Date?
     @Published private(set) var isLoading = false
     @Published private(set) var isGeneratingInsights = false
-    @Published private(set) var errorMessage: String?
+    @Published private(set) var loadError: UserFacingError?
     @Published private(set) var findings: [InsightFinding] = []
     @Published private(set) var actions: [InsightAction] = []
     @Published private(set) var insightUnavailableMessage: String?
@@ -149,7 +149,7 @@ final class ReviewsPageModel: ObservableObject {
 
     private func load(forceRefresh: Bool) async {
         isLoading = true
-        errorMessage = nil
+        loadError = nil
         defer { isLoading = false }
         do {
             let result = try await fetcher.reviews(forceRefresh: forceRefresh)
@@ -161,7 +161,7 @@ final class ReviewsPageModel: ObservableObject {
             // as the list lands — it never waits on developer responses.
             await generateInsights()
         } catch {
-            errorMessage = error.localizedDescription
+            loadError = UserFacingError(error)
         }
     }
 
@@ -278,8 +278,8 @@ struct ReviewsPageView: View {
                 LazyVStack(alignment: .leading, spacing: 16) {
                     header
 
-                    if let errorMessage = model.errorMessage {
-                        ErrorBanner(message: errorMessage)
+                    if let loadError = model.loadError {
+                        ErrorBanner(error: loadError)
                     } else if model.isLoading && !model.metrics.hasData {
                         DataLoadingView(symbol: "star.bubble.fill", text: "Loading reviews…")
                     } else if !model.metrics.hasData {

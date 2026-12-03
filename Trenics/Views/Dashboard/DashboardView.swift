@@ -12,7 +12,7 @@ internal import Combine
 class DashboardViewModel: ObservableObject {
     @Published var apps: [AppItemModel] = []
     @Published var isLoadingApps = false
-    @Published var appsErrorMessage: String?
+    @Published var appsError: UserFacingError?
     @Published var searchText: String = ""
 
     /// Keyed by app id. Fills in progressively as each app's figures land.
@@ -54,11 +54,11 @@ class DashboardViewModel: ObservableObject {
             apps = []
             metricsByApp = [:]
             oldestMetricsFetchedAt = nil
-            appsErrorMessage = nil
+            appsError = nil
             return
         }
         isLoadingApps = true
-        appsErrorMessage = nil
+        appsError = nil
         defer { isLoadingApps = false }
         do {
             let fetched = try await store.makeClient(for: account).fetchAllApps()
@@ -68,7 +68,7 @@ class DashboardViewModel: ObservableObject {
             oldestMetricsFetchedAt = nil
             startLoadingMetrics(for: fetched, account: account, forceRefresh: forceRefresh)
         } catch {
-            appsErrorMessage = error.localizedDescription
+            appsError = UserFacingError(error)
             apps = []
             metricsByApp = [:]
             oldestMetricsFetchedAt = nil
@@ -164,7 +164,7 @@ struct DashboardView: View {
 
     @ViewBuilder
     private var attentionSection: some View {
-        if accountsStore.selectedAccount == nil || !viewModel.appsErrorMessage.isNilOrEmpty {
+        if accountsStore.selectedAccount == nil || viewModel.appsError != nil {
             EmptyView()
         } else if let attention = viewModel.appNeedingAttention {
             NavigationLink {
@@ -187,8 +187,8 @@ struct DashboardView: View {
 
     @ViewBuilder
     private var appList: some View {
-        if let errorMessage = viewModel.appsErrorMessage {
-            ErrorStateView(message: errorMessage) {
+        if let appsError = viewModel.appsError {
+            ErrorStateView(error: appsError) {
                 Task { await viewModel.refresh(using: accountsStore) }
             }
         } else if accountsStore.selectedAccount == nil {
@@ -264,7 +264,7 @@ struct DashboardEmptyState: View {
 }
 
 struct ErrorStateView: View {
-    let message: String
+    let error: UserFacingError
     let retry: () -> Void
 
     var body: some View {
@@ -274,11 +274,13 @@ struct ErrorStateView: View {
                 .foregroundStyle(.orange)
             Text("Couldn't load your apps")
                 .font(.headline)
-            Text(message)
+            Text(error.message)
                 .font(.footnote)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+            ErrorDetailsDisclosure(details: error.details, alignment: .center)
+                .padding(.horizontal, 24)
             Button("Try Again", action: retry)
                 .buttonStyle(.borderedProminent)
                 .tint(Color("primaryPurple"))
@@ -286,8 +288,4 @@ struct ErrorStateView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 32)
     }
-}
-
-extension Optional where Wrapped == String {
-    var isNilOrEmpty: Bool { self?.isEmpty ?? true }
 }

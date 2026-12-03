@@ -157,8 +157,8 @@ final class RetentionPageModel: ObservableObject {
     @Published private(set) var lastUpdated: Date?
     @Published private(set) var isLoading = false
     @Published private(set) var isGeneratingInsights = false
-    @Published private(set) var errorMessage: String?
-    @Published private(set) var warnings: [String] = []
+    @Published private(set) var loadError: UserFacingError?
+    @Published private(set) var warnings: [UserFacingError] = []
     @Published private(set) var findings: [InsightFinding] = []
     @Published private(set) var actions: [InsightAction] = []
     @Published private(set) var insightUnavailableMessage: String?
@@ -189,7 +189,7 @@ final class RetentionPageModel: ObservableObject {
 
     private func load(forceRefresh: Bool) async {
         isLoading = true
-        errorMessage = nil
+        loadError = nil
         warnings = []
         defer { isLoading = false }
 
@@ -204,7 +204,7 @@ final class RetentionPageModel: ObservableObject {
             await (retention, sessions, lifecycle, crashes)
 
         var stamps: [Date] = []
-        var failures: [String] = []
+        var failures: [UserFacingError] = []
 
         func unwrap(_ result: Result<DatedTable, Error>) -> ReportTable? {
             switch result {
@@ -212,7 +212,7 @@ final class RetentionPageModel: ObservableObject {
                 stamps.append(dated.fetchedAt)
                 return dated.table
             case .failure(let error):
-                failures.append(error.localizedDescription)
+                failures.append(UserFacingError(error))
                 return nil
             }
         }
@@ -223,13 +223,13 @@ final class RetentionPageModel: ObservableObject {
         let crashesTable = unwrap(crashesResult)
 
         if stamps.isEmpty {
-            errorMessage = failures.first
+            loadError = failures.first
             loadedRange = nil
             return
         }
         // Retention reports in particular aren't enabled for every account, so
         // a partial page is the expected outcome rather than an error.
-        warnings = failures
+        warnings = failures.removingDuplicates()
         lastUpdated = stamps.max()
         loadedRange = range
 
@@ -303,8 +303,8 @@ struct RetentionPageView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     header
 
-                    if let errorMessage = model.errorMessage {
-                        ErrorBanner(message: errorMessage)
+                    if let loadError = model.loadError {
+                        ErrorBanner(error: loadError)
                     } else if model.isLoading && !model.metrics.hasData {
                         DataLoadingView(symbol: "arrow.trianglehead.counterclockwise", text: "Loading retention data…")
                     } else if !model.metrics.hasData {
@@ -318,7 +318,7 @@ struct RetentionPageView: View {
                     }
 
                     ForEach(model.warnings, id: \.self) { warning in
-                        ErrorBanner(message: warning)
+                        ErrorBanner(error: warning)
                     }
                 }
                 .padding(20)
