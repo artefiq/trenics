@@ -20,15 +20,13 @@ import Testing
     }
 
     /// Apple sends review dates without fractional seconds, e.g.
-    /// `2026-11-20T09:15:00-08:00`. The formatter only accepts fractional
-    /// seconds, so these fall back to the date-only parser: the time and the
-    /// offset are dropped, and a review written late in the evening west of
-    /// UTC, or early morning east of it, lands on the wrong day.
+    /// `2026-11-20T09:15:00-08:00`. If these fell back to the date-only
+    /// parser, the time and offset would be dropped, and a review written late
+    /// in the evening west of UTC, or early morning east of it, would land on
+    /// the wrong day.
     @Test func timestampsWithoutFractionalSecondsKeepTheirTime() {
-        withKnownIssue("parseTimestamp drops time and offset without fractional seconds") {
-            #expect(ASCDate.parseTimestamp("2026-11-20T09:15:00-08:00") == Fixture.utc(2026, 11, 20, 17, 15))
-            #expect(ASCDate.parseTimestamp("2026-11-15T03:30:00+07:00") == Fixture.utc(2026, 11, 14, 20, 30))
-        }
+        #expect(ASCDate.parseTimestamp("2026-11-20T09:15:00-08:00") == Fixture.utc(2026, 11, 20, 17, 15))
+        #expect(ASCDate.parseTimestamp("2026-11-15T03:30:00+07:00") == Fixture.utc(2026, 11, 14, 20, 30))
     }
 
     @Test(arguments: ["", "hello", "2026-11", "abcd-ef-gh", "2026-xx-01"])

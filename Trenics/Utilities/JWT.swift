@@ -31,7 +31,8 @@ enum AppStoreConnectJWT {
 
         let signingInput = "\(base64URLEncode(headerData)).\(base64URLEncode(payloadData))"
 
-        guard let privateKey = try? P256.Signing.PrivateKey(pemRepresentation: privateKeyPEM) else {
+        let pem = privateKeyPEM.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let privateKey = try? P256.Signing.PrivateKey(pemRepresentation: pem) else {
             throw JWTError.invalidKey
         }
         guard let signingData = signingInput.data(using: .utf8) else {

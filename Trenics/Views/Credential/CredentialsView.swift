@@ -167,7 +167,9 @@ struct CredentialsView: View {
             keyId: keyId.trimmingCharacters(
                 in: .whitespacesAndNewlines
             ),
-            privateKeyPEM: privateKeyPEM
+            privateKeyPEM: privateKeyPEM.trimmingCharacters(
+                in: .whitespacesAndNewlines
+            )
         )
 
         if existingAccount != nil {

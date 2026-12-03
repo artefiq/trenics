@@ -20,9 +20,9 @@ import Testing
 
     /// Values just under a threshold round up inside the lower unit.
     @Test func compactFormattedJustBelowAMillion() {
-        withKnownIssue("999,999 shows as 1000.0K instead of 1.0M") {
-            #expect(999_999.0.compactFormatted == "1.0M")
-        }
+        #expect(999_999.0.compactFormatted == "1.0M")
+        #expect(999.6.compactFormatted == "1.0K")
+        #expect(999_949.0.compactFormatted == "999.9K")
     }
 
     @Test(arguments: [(0.0, "0.0%"), (0.1234, "12.3%"), (1.0, "100.0%")])

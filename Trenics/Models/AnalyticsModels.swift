@@ -98,7 +98,8 @@ nonisolated enum ReportMetric: String, CaseIterable, Sendable, Codable {
 
     var category: String? {
         switch self {
-        case .discovery, .downloads: return "APP_STORE_ENGAGEMENT"
+        case .discovery: return "APP_STORE_ENGAGEMENT"
+        case .downloads: return "COMMERCE"
         case .installsAndDeletions, .sessions, .retention: return "APP_USAGE"
         case .crashes: return "PERFORMANCE"
         }
@@ -176,9 +177,11 @@ nonisolated enum ASCDate {
         return calendar.date(from: components)
     }
 
-    /// Reviews use full ISO-8601 timestamps.
+    /// Reviews use full ISO-8601 timestamps, with or without fractional seconds.
     static func parseTimestamp(_ raw: String) -> Date? {
-        ISO8601DateFormatter.shared.date(from: raw) ?? parse(raw)
+        ISO8601DateFormatter.shared.date(from: raw)
+            ?? ISO8601DateFormatter.withoutFractionalSeconds.date(from: raw)
+            ?? parse(raw)
     }
 }
 
@@ -186,6 +189,13 @@ nonisolated extension ISO8601DateFormatter {
     nonisolated(unsafe) static let shared: ISO8601DateFormatter = {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter
+    }()
+
+    /// Accepts `2026-11-20T09:15:00-08:00`, which `shared` rejects.
+    nonisolated(unsafe) static let withoutFractionalSeconds: ISO8601DateFormatter = {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime]
         return formatter
     }()
 }

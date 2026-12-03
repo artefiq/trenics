@@ -76,11 +76,11 @@ import Testing
         }
     }
 
-    /// A paste with a blank line or spaces before the BEGIN line is saved
-    /// untrimmed by CredentialsView, then rejected here as `.invalidKey`.
+    /// A paste with a blank line or spaces before the BEGIN line must not be
+    /// rejected as `.invalidKey`.
     @Test func keyWithSurroundingWhitespaceIsAccepted() throws {
         let pasted = "\n  \(try Fixture.testKeyPEM())\n\n"
-        withKnownIssue("Neither CredentialsView nor the signer trims the pasted key") {
+        #expect(throws: Never.self) {
             try AppStoreConnectJWT.generate(issuerId: "i", keyId: "k", privateKeyPEM: pasted)
         }
     }

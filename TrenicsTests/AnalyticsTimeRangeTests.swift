@@ -68,15 +68,13 @@ import Testing
         #expect(match.attributes.category == metric.category)
     }
 
-    /// Apple files the downloads reports under COMMERCE. The app looks for
-    /// them under APP_STORE_ENGAGEMENT, so when the session narrows reports to
-    /// that category the downloads report is never found.
+    /// Apple files the downloads reports under COMMERCE. If the app looked
+    /// under any other category, the session would narrow reports to it and
+    /// never find the downloads report.
     @Test func downloadsAreInTheCommerceCategory() throws {
         let match = try #require(firstMatch(for: .downloads, in: try reports()))
         #expect(match.attributes.category == "COMMERCE")
-        withKnownIssue("ReportMetric.downloads.category is APP_STORE_ENGAGEMENT, Apple says COMMERCE") {
-            #expect(ReportMetric.downloads.category == "COMMERCE")
-        }
+        #expect(ReportMetric.downloads.category == "COMMERCE")
     }
 
     /// Detailed variants carry the dimension columns the breakdowns need, so

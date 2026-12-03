@@ -169,7 +169,8 @@ nonisolated enum ReportParser {
     /// App Store Connect analytics reports are tab-separated.
     static func parseTSV(_ data: Data) -> ReportTable {
         guard let text = String(data: data, encoding: .utf8) else { return .empty }
-        let lines = text.split(separator: "\n", omittingEmptySubsequences: true).map(String.init)
+        // `\.isNewline` also matches "\r\n", which Swift treats as one Character.
+        let lines = text.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline).map(String.init)
         guard let headerLine = lines.first else { return .empty }
         let headers = headerLine.components(separatedBy: "\t").map(Self.trim)
         let rows = lines.dropFirst().map { $0.components(separatedBy: "\t").map(Self.trim) }

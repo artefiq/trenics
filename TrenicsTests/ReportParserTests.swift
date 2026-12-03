@@ -33,14 +33,13 @@ import Testing
         #expect(table.rows == [["2026-11-01", "5"]])
     }
 
-    /// In Swift "\r\n" is one Character, so `split(separator: "\n")` never
-    /// splits a CRLF file and the whole report collapses into the header row.
+    /// In Swift "\r\n" is one Character, so `split(separator: "\n")` would
+    /// never split a CRLF file and the whole report would collapse into the
+    /// header row.
     @Test func crlfLineEndingsSplitIntoRows() {
         let table = parse("Date\tCounts\r\n2026-11-01\t5\r\n2026-11-02\t6\r\n")
-        withKnownIssue("parseTSV doesn't split CRLF line endings") {
-            #expect(table.headers == ["Date", "Counts"])
-            #expect(table.rows == [["2026-11-01", "5"], ["2026-11-02", "6"]])
-        }
+        #expect(table.headers == ["Date", "Counts"])
+        #expect(table.rows == [["2026-11-01", "5"], ["2026-11-02", "6"]])
     }
 
     @Test func emptyFileGivesEmptyTable() {
