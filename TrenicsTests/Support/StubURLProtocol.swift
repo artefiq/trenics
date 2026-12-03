@@ -64,7 +64,7 @@ nonisolated final class StubURLProtocol: URLProtocol, @unchecked Sendable {
         }
         do {
             let response = try handler(request)
-            let finish = { [weak self] in
+            let finish: @Sendable () -> Void = { [weak self] in
                 guard let self else { return }
                 let http = HTTPURLResponse(
                     url: request.url!, statusCode: response.status,

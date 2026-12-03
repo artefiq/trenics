@@ -19,7 +19,7 @@ enum APIError: Error, LocalizedError {
 /// Everything the app asks of App Store Connect. The live implementation is
 /// `AppStoreConnectClient`; a canned implementation (demo mode, tests) can
 /// stand in for it.
-protocol AppStoreConnectAPI: AnyObject {
+protocol AppStoreConnectAPI: AnyObject, Sendable {
     // Apps
     func fetchAllApps(maxPages: Int) async throws -> [AppResource]
     func fetchAppIcon(appId: String) async throws -> ImageAsset?
