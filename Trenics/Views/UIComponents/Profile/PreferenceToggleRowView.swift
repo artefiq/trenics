@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct PreferenceToggleRowView: View {
-    let title: String
+    let title: LocalizedStringResource
     let iconName: String
     let iconColor: Color
     @Binding var isOn: Bool
@@ -18,6 +18,7 @@ struct PreferenceToggleRowView: View {
             Image(systemName: iconName)
                 .foregroundColor(iconColor)
                 .font(.title2)
+                .accessibilityHidden(true)
             
             Toggle(title, isOn: $isOn)
                 .font(.headline)

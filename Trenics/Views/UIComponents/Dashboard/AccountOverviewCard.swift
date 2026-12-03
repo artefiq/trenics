@@ -11,20 +11,31 @@ struct AccountOverviewCard: View {
     let insightUnavailableMessage: String?
 
     @State private var isExpanded = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: isExpanded ? 16 : 12) {
-            header
-
             if isLoading && !summary.hasData {
+                header
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
                     message("Gathering your numbers…")
                 }
             } else if !summary.hasData {
+                header
                 message("No reviews yet across your apps, so there's nothing to summarise.")
             } else {
-                statRow
+                // The part that's always visible is one VoiceOver stop that
+                // reads the totals and opens or closes the rest.
+                VStack(alignment: .leading, spacing: isExpanded ? 16 : 12) {
+                    header
+                    statRow
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+                .accessibilityHint(isExpanded ? "Hides the summary" : "Shows the summary and standout apps")
+                .accessibilityAction { toggle() }
                 if isExpanded {
                     Divider()
                     narrative
@@ -38,15 +49,15 @@ struct AccountOverviewCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .contentShape(Rectangle())
-        .onTapGesture {
-            guard summary.hasData else { return }
-            withAnimation(.snappy) { isExpanded.toggle() }
-        }
-        .accessibilityAddTraits(summary.hasData ? .isButton : [])
-        .accessibilityHint(summary.hasData ? (isExpanded ? "Collapses the overview" : "Shows the summary and standout apps") : "")
+        .onTapGesture(perform: toggle)
         .background(Color.cardBG)
         .clipShape(RoundedRectangle(cornerRadius: 24))
         .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 3)
+    }
+
+    private func toggle() {
+        guard summary.hasData else { return }
+        withAnimation(.snappy) { isExpanded.toggle() }
     }
 
     // MARK: Pieces
@@ -67,34 +78,48 @@ struct AccountOverviewCard: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                    .accessibilityHidden(true)
             }
         }
     }
 
+    @ViewBuilder
     private var statRow: some View {
-        HStack(alignment: .top, spacing: 0) {
-            stat(
-                value: "\(summary.appCount)",
-                label: summary.appCount == 1 ? "App" : "Apps"
-            )
-            divider
-            stat(
-                value: String(format: "%.2f", summary.averageRating),
-                label: "Avg. score",
-                accent: Color("primaryPurple")
-            )
-            divider
-            stat(
-                value: "\(summary.totalReviews)",
-                label: "Reviews"
-            )
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 6) { stats(dividers: false) }
+        } else {
+            HStack(alignment: .top, spacing: 0) { stats(dividers: true) }
         }
     }
 
-    private func stat(value: String, label: String, accent: Color? = nil) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+    @ViewBuilder
+    private func stats(dividers: Bool) -> some View {
+        stat(
+            value: "\(summary.appCount)",
+            label: summary.appCount == 1 ? "App" : "Apps"
+        )
+        if dividers { divider }
+        stat(
+            value: String(format: "%.2f", summary.averageRating),
+            label: "Avg. score",
+            accent: Color("primaryPurple")
+        )
+        if dividers { divider }
+        stat(
+            value: "\(summary.totalReviews)",
+            label: "Reviews"
+        )
+    }
+
+    private func stat(value: String, label: LocalizedStringResource, accent: Color? = nil) -> some View {
+        // Value and label share a line at the accessibility sizes, so the
+        // three totals don't fill a whole screen.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+            : AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+        return layout {
             Text(value)
-                .font(.system(size: 22, weight: .bold, design: .rounded))
+                .scaledSystemFont(size: 22, relativeTo: .title2, weight: .bold, design: .rounded)
                 .foregroundColor(accent ?? .primary)
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
@@ -137,15 +162,14 @@ struct AccountOverviewCard: View {
     }
 
     private var fallbackNarrative: String {
-        var sentence = String(
-            format: "Across %d %@ you have %d reviews averaging %.2f out of 5.",
-            summary.appCount,
-            summary.appCount == 1 ? "app" : "apps",
-            summary.totalReviews,
-            summary.averageRating
-        )
+        let average = String(format: "%.2f", summary.averageRating)
+        var sentence = summary.appCount == 1
+            ? String(localized: "Across 1 app you have \(summary.totalReviews) reviews averaging \(average) out of 5.")
+            : String(localized: "Across \(summary.appCount) apps you have \(summary.totalReviews) reviews averaging \(average) out of 5.")
         if summary.recentReviews > 0 {
-            sentence += " \(summary.recentReviews) arrived in the last \(AccountSummaryLoader.periodDays) days."
+            sentence += " " + String(
+                localized: "\(summary.recentReviews) arrived in the last \(AccountSummaryLoader.periodDays) days."
+            )
         }
         if let message = insightUnavailableMessage {
             sentence += " \(message)"
@@ -181,7 +205,7 @@ struct AccountOverviewCard: View {
     private func standoutRow(
         icon: String,
         tint: Color,
-        label: String,
+        label: LocalizedStringResource,
         snapshot: AppRatingSnapshot
     ) -> some View {
         HStack(spacing: 10) {

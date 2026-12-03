@@ -14,6 +14,7 @@ struct ThemeTagsView: View {
                         Circle()
                             .fill(SentimentDonutView.color(for: theme.sentiment))
                             .frame(width: 6, height: 6)
+                            .accessibilityHidden(true)
                         Text(theme.theme)
                             .font(.caption.weight(selected == theme.theme ? .bold : .regular))
                         Text("\(theme.reviewCount)")
@@ -31,6 +32,10 @@ struct ThemeTagsView: View {
                     )
                 }
                 .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(theme.theme)
+                .accessibilityValue("\(theme.reviewCount) reviews, \(theme.sentiment.displayName)")
+                .accessibilityAddTraits(selected == theme.theme ? [.isButton, .isSelected] : .isButton)
             }
         }
     }

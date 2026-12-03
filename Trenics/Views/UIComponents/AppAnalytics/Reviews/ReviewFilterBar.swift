@@ -18,7 +18,7 @@ struct ReviewFilterBar: View {
                 Divider().frame(height: 20)
                 ForEach(ReviewSentiment.allCases, id: \.self) { sentiment in
                     FilterChip(
-                        label: sentiment.label,
+                        label: sentiment.displayName,
                         isSelected: filter.sentiment == sentiment,
                         tint: SentimentDonutView.color(for: sentiment)
                     ) {

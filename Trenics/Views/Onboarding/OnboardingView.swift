@@ -75,11 +75,11 @@ struct OnboardingView: View {
 struct OnboardingPage: Identifiable, Equatable {
     let id: Int
     let imageName: String
-    let title: String
+    let title: LocalizedStringResource
     /// Rendered in the accent colour, on its own line.
-    let highlight: String
-    let subtitle: String
-    let buttonTitle: String
+    let highlight: LocalizedStringResource
+    let subtitle: LocalizedStringResource
+    let buttonTitle: LocalizedStringResource
     /// True when the highlight follows the title, false when it leads.
     let highlightTrails: Bool
 
@@ -122,8 +122,31 @@ private struct OnboardingPageView: View {
 
     @State private var hasAppeared = false
     @State private var isFloating = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                // Large text needs the whole page, so the illustration steps
+                // aside and the copy scrolls if it still doesn't fit.
+                ScrollView {
+                    copy
+                        .padding(.vertical, 24)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+            } else {
+                illustratedLayout
+            }
+        }
+        .padding(.horizontal, 32)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear { if isCurrent { play() } }
+        .onChange(of: isCurrent) { _, current in
+            if current { play() } else { reset() }
+        }
+    }
+
+    private var illustratedLayout: some View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
 
@@ -141,45 +164,44 @@ private struct OnboardingPageView: View {
                     .easeInOut(duration: 2.4).repeatForever(autoreverses: true),
                     value: isFloating
                 )
+                .accessibilityHidden(true)
 
             Spacer(minLength: 24)
 
-            VStack(spacing: 10) {
-                Text(headline)
-                    .font(.title.bold())
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-
-                Text(page.subtitle)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 8)
-            }
-            .opacity(hasAppeared ? 1 : 0)
-            .offset(y: hasAppeared ? 0 : 16)
+            copy
 
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 32)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onAppear { if isCurrent { play() } }
-        .onChange(of: isCurrent) { _, current in
-            if current { play() } else { reset() }
+    }
+
+    private var copy: some View {
+        VStack(spacing: 10) {
+            Text(headline)
+                .font(.title.bold())
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text(page.subtitle)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 8)
         }
+        .opacity(hasAppeared ? 1 : 0)
+        .offset(y: hasAppeared ? 0 : 16)
     }
 
     /// Built as an AttributedString so the accent phrase can carry its own
     /// colour inside one centred, wrapping headline.
     private var headline: AttributedString {
-        var lead = AttributedString(page.title)
+        var lead = AttributedString(localized: page.title)
         lead.foregroundColor = .primary
 
         var separator = AttributedString(page.highlightTrails ? "\n" : " ")
         separator.foregroundColor = .primary
 
-        var accent = AttributedString(page.highlight)
+        var accent = AttributedString(localized: page.highlight)
         accent.foregroundColor = Color("primaryPurple")
 
         return lead + separator + accent
@@ -213,6 +235,7 @@ private struct PageDots: View {
                     .animation(.easeInOut(duration: 0.2), value: current)
             }
         }
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel("Page \(current + 1) of \(count)")
     }
 }

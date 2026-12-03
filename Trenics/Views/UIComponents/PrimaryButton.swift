@@ -8,16 +8,18 @@
 import SwiftUI
 
 struct PrimaryButton: View {
-    let title: String
+    let title: LocalizedStringResource
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 18, weight: .semibold))
+                .scaledSystemFont(size: 18, relativeTo: .headline, weight: .semibold)
                 .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+                .padding(.vertical, 8)
                 .frame(maxWidth: .infinity)
-                .frame(height: 50)
+                .frame(minHeight: 50)
                 .background(
                     RoundedRectangle(cornerRadius: 60)
                         .fill(

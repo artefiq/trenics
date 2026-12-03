@@ -242,6 +242,15 @@ It's a plain system `List` of accounts with swipe-to-delete and a "+" button, pl
 | `UIComponents/AppAnalytics/AIThinkingIndicator.swift` (356 lines) | The orbiting-sparkle loaders and `DataLoadingView` shown while data or AI results load |
 | `Utilities/Analytics/AppIconStore.swift` | Fetches each app's real icon from its newest build and caches it for a week |
 | `Utilities/Analytics/ReviewTranslationStore.swift` | The state behind the Translate button on the Reviews page |
+| `UIComponents/AccessibilitySupport.swift` | VoiceOver helpers (spoken deltas, chart point labels, the Audio Graph descriptor for date charts) and `scaledSystemFont`, a fixed-size font that still follows Dynamic Type |
+| `Localizable.xcstrings` | The String Catalog. English only for now |
+
+### Strings and accessibility conventions
+
+- **Copy goes through the catalog.** A literal passed to `Text`, `Label` or `Button` is picked up on its own. A component that takes copy as a parameter types it `LocalizedStringResource`, not `String`. Text built in code uses `String(localized:)`. Things that aren't copy stay `String`: app names, figures, review text, AI output, and the facts handed to the on-device model, which stay in English.
+- **Refreshing the catalog.** Xcode fills it while you build in the IDE. From the command line, build, then run `xcstringstool sync` over the build's `.stringsdata` files (see the step 10 PR).
+- **VoiceOver.** Cards and rows are one element each, with a label and a spoken value. Decorative icons and chevrons are hidden. Charts label each point and offer an Audio Graph.
+- **Dynamic Type.** At the accessibility sizes (`dynamicTypeSize.isAccessibilitySize`), side-by-side layouts stack. Things drawn inside a fixed shape (avatar initials, the donut's centre, chart axes) are capped with `.dynamicTypeSize(...)` so they can't overflow it.
 
 ---
 

@@ -19,6 +19,8 @@ struct ProfileHeaderInfoView: View {
             Text(initials)
                 .textCase(.uppercase)
                 .font(.title2)
+                // Two letters in a fixed circle: past this size they'd be cut off.
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 .fontWeight(.bold)
                 .foregroundColor(.white)
                 .frame(width: 56, height: 56)

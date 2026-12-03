@@ -79,21 +79,34 @@ nonisolated struct AppDashboardMetrics: Codable, Sendable, Equatable, Identifiab
         let declining = decliningMetrics
         guard !declining.isEmpty else {
             guard comparableCount > 0 else {
-                return "No week-on-week comparison yet, so there is nothing to flag."
+                return String(localized: "No week-on-week comparison yet, so there is nothing to flag.")
             }
-            let noun = comparableCount == 1 ? "metric is" : "metrics are"
-            return "All \(comparableCount) \(noun) steady or improving this week."
+            return comparableCount == 1
+                ? String(localized: "All 1 metric is steady or improving this week.")
+                : String(localized: "All \(comparableCount) metrics are steady or improving this week.")
         }
+        let names = declining.map(Self.localizedMetricName)
         let list: String
-        switch declining.count {
-        case 1: list = declining[0].capitalizedFirst
-        case 2: list = "\(declining[0].capitalizedFirst) and \(declining[1])"
+        switch names.count {
+        case 1: list = names[0].capitalizedFirst
+        case 2: list = String(localized: "\(names[0].capitalizedFirst) and \(names[1])")
         default:
-            list = declining.dropLast().map(\.self).joined(separator: ", ").capitalizedFirst
-                + ", and \(declining[declining.count - 1])"
+            let head = names.dropLast().joined(separator: ", ").capitalizedFirst
+            list = String(localized: "\(head), and \(names[names.count - 1])")
         }
-        let verb = declining.count == 1 ? "is" : "are"
-        return "\(declining.count) of \(comparableCount) metrics need attention this week. \(list) \(verb) down."
+        return names.count == 1
+            ? String(localized: "\(names.count) of \(comparableCount) metrics need attention this week. \(list) is down.")
+            : String(localized: "\(names.count) of \(comparableCount) metrics need attention this week. \(list) are down.")
+    }
+
+    /// `decliningMetrics` holds fixed English keys; this is what people read.
+    private static func localizedMetricName(_ key: String) -> String {
+        switch key {
+        case "impressions": String(localized: "impressions")
+        case "retention": String(localized: "retention")
+        case "reviews": String(localized: "reviews")
+        default: key
+        }
     }
 }
 

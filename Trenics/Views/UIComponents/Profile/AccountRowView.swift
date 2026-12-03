@@ -10,6 +10,14 @@ import SwiftUI
 struct AccountRowView: View {
     let account: APIAccount
     let isSelected: Bool
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// The badges sit side by side, or stack when large text leaves no room.
+    private var badgeLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 6))
+    }
 
     private var initials: String {
         let trimmedLabel = account.label
@@ -24,18 +32,21 @@ struct AccountRowView: View {
         HStack(spacing: 12) {
             Text(initials)
                 .font(.subheadline)
+                // Two letters in a fixed circle: past this size they'd be cut off.
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 .fontWeight(.bold)
                 .foregroundStyle(.white)
                 .frame(width: 36, height: 36)
                 .background(Color("primaryPurple"))
                 .clipShape(Circle())
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(account.label.isEmpty ? "Unnamed Account" : account.label)
+                Text(account.label.isEmpty ? String(localized: "Unnamed Account") : account.label)
                     .font(.headline)
                     .foregroundStyle(.primary)
 
-                HStack(spacing: 6) {
+                badgeLayout {
                     // Spelled out rather than left to the checkmark alone,
                     // which people were not reading as "this one is in use".
                     if isSelected {
@@ -47,6 +58,7 @@ struct AccountRowView: View {
                             .background(
                                 Capsule().fill(Color("primaryPurple").opacity(0.15))
                             )
+                            .fixedSize()
                     }
 
                     if account.isDemo {
@@ -54,7 +66,7 @@ struct AccountRowView: View {
                         Text("Sample data")
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                            .lineLimit(1)
+                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                     } else {
                         Text(
                             account.issuerId.isEmpty
@@ -63,7 +75,7 @@ struct AccountRowView: View {
                         )
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                     }
                 }
             }

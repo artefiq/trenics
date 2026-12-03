@@ -7,8 +7,8 @@ nonisolated enum GzipError: Error, LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidHeader: return "The downloaded report segment was not valid gzip data."
-        case .decompressionFailed: return "Failed to decompress the report segment."
+        case .invalidHeader: return String(localized: "The downloaded report segment was not valid gzip data.")
+        case .decompressionFailed: return String(localized: "Failed to decompress the report segment.")
         }
     }
 }

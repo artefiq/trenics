@@ -50,6 +50,7 @@ struct AppIconView: View {
                 Image(systemName: fallbackSystemName)
                     .font(.system(size: size * 0.45))
                     .foregroundStyle(tint)
+                    .accessibilityHidden(true)
             )
     }
 

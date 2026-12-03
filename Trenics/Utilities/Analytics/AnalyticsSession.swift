@@ -16,11 +16,11 @@ enum AnalyticsError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .credentialsIncomplete:
-            return "Add your App Store Connect API key before loading analytics."
+            return String(localized: "Add your App Store Connect API key before loading analytics.")
         case .reportUnavailable(let metric):
-            return "Apple isn't exposing a \"\(metric.displayName)\" report for this app yet. A newly created ONGOING request can take up to 48 hours to start producing data."
+            return String(localized: "Apple isn't exposing a \"\(metric.localizedName)\" report for this app yet. A newly created ONGOING request can take up to 48 hours to start producing data.")
         case .noInstances(let metric):
-            return "No \(metric.displayName.lowercased()) data has been generated yet for this app."
+            return String(localized: "No \(metric.localizedName.lowercased()) data has been generated yet for this app.")
         }
     }
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct InsightDisclosure<Content: View>: View {
-    let title: String
+    let title: LocalizedStringResource
     let systemImage: String
     let tint: Color
     var startsExpanded: Bool = false
@@ -20,6 +20,7 @@ struct InsightDisclosure<Content: View>: View {
                     Image(systemName: systemImage)
                         .font(.subheadline)
                         .foregroundStyle(tint)
+                        .accessibilityHidden(true)
                     Text(title)
                         .font(.subheadline.bold())
                         .foregroundStyle(.primary)
@@ -28,12 +29,14 @@ struct InsightDisclosure<Content: View>: View {
                         .font(.caption.bold())
                         .foregroundStyle(.secondary)
                         .rotationEffect(.degrees(expanded ? 180 : 0))
+                        .accessibilityHidden(true)
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 20)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityValue(expanded ? "Expanded" : "Collapsed")
 
             if expanded {
                 VStack(alignment: .leading, spacing: 14) {
@@ -68,7 +71,7 @@ struct AISummaryDisclosure: View {
             if isLoading {
                 AIThinkingBlock(style: .insight, text: "Reading your numbers…")
             } else if findings.isEmpty {
-                Text(unavailableMessage ?? "Not enough data to summarise this period yet.")
+                (unavailableMessage.map { Text($0) } ?? Text("Not enough data to summarise this period yet."))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -79,6 +82,7 @@ struct AISummaryDisclosure: View {
                         ForEach(finding.points, id: \.self) { point in
                             HStack(alignment: .firstTextBaseline, spacing: 6) {
                                 Text("•").foregroundStyle(.secondary)
+                                    .accessibilityHidden(true)
                                 Text(point)
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)
@@ -139,6 +143,7 @@ struct AINextStepDisclosure: View {
                                 Text("•")
                                     .font(.caption.bold().monospacedDigit())
                                     .foregroundStyle(.secondary)
+                                    .accessibilityHidden(true)
                                 Text(text)
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)

@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ExplainerRow: View {
     let facts: String
-    let fallback: String
+    let fallback: LocalizedStringResource
     var instructions: String = InsightInstructions.statExplainer
 
     @State private var isExpanded = false
@@ -20,6 +20,7 @@ struct ExplainerRow: View {
                     Image(systemName: "wand.and.sparkles.inverse")
                         .font(.subheadline)
                         .foregroundStyle(Color("primaryPurple"))
+                        .accessibilityHidden(true)
                     Text("What does it mean?")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
@@ -27,18 +28,21 @@ struct ExplainerRow: View {
                         .font(.caption2.bold())
                         .foregroundStyle(.secondary)
                         .rotationEffect(.degrees(isExpanded ? 0 : 180))
+                        .accessibilityHidden(true)
                     Spacer(minLength: 0)
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
 
             if isExpanded {
                 Group {
                     if isGenerating {
                         AIThinkingRow(style: .insight, text: "Reading your numbers…")
                     } else {
-                        Text(generated ?? fallback)
+                        // Generated text is shown as is; only the fallback is app copy.
+                        (generated.map { Text($0) } ?? Text(fallback))
                             .font(.callout)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
