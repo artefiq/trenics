@@ -57,7 +57,7 @@ struct CredentialsView: View {
                             .resizable()
                             .frame(width: 64, height: 64)
 
-                        Text("Connect your App Store account")
+                        Text(existingAccount == nil ? "Connect your App Store account" : "Edit account")
                             .frame(width: 248)
                             .font(.title.bold())
                             .multilineTextAlignment(.center)
@@ -94,7 +94,7 @@ struct CredentialsView: View {
                 }
                 .listRowBackground(Color("cardBGColor"))
 
-                Section("Private Key (.p8 contents)") {
+                Section {
                     VStack(alignment: .leading) {
                         TextEditor(text: $privateKeyPEM)
                             .font(.system(.body, design: .monospaced))
@@ -105,6 +105,10 @@ struct CredentialsView: View {
                             isImporterPresented = true
                         }
                     }
+                } header: {
+                    Text("Private Key (.p8 contents)")
+                } footer: {
+                    Text("The label is only for telling accounts apart in this app. It isn't sent to Apple. Your private key never leaves this device: it's stored in the Keychain and used only to sign requests to App Store Connect.")
                 }
                 .listRowBackground(Color("cardBGColor"))
 

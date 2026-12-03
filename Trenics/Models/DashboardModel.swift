@@ -7,17 +7,6 @@
 
 import SwiftUI
 
-// MARK: - MODELS
-struct MetricModel: Identifiable {
-    let id = UUID()
-    let title: String
-    let value: String
-    let isPositive: Bool
-    let description: String
-    let accentColor: Color
-    let valueColor: Color
-}
-
 struct AppItemModel: Identifiable {
     /// The App Store Connect app id for real apps, so rows keep a stable
     /// identity across refreshes. Falls back to a generated id for samples

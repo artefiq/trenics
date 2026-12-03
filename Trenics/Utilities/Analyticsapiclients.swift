@@ -6,9 +6,7 @@ import CryptoKit
 /// implements (report requests → reports → instances → segments):
 ///
 ///   GET  /v1/apps/{appId}/customerReviews
-///   GET  /v1/appStoreVersions/{versionId}/customerReviews
 ///   GET  /v1/customerReviews/{reviewId}/response
-///   GET  /v1/salesReports
 ///
 /// It signs its own ES256 JWT so it doesn't depend on `AppStoreConnectClient`'s
 /// private internals. If your existing client already exposes a shared
@@ -60,18 +58,6 @@ struct AnalyticsAPIClient {
         )
     }
 
-    /// GET /v1/appStoreVersions/{versionId}/customerReviews
-    func fetchVersionReviews(versionId: String, limit: Int = 200) async throws -> [CustomerReviewResource] {
-        try await fetchAllPages(
-            path: "v1/appStoreVersions/\(versionId)/customerReviews",
-            queryItems: [
-                URLQueryItem(name: "sort", value: "-createdDate"),
-                URLQueryItem(name: "limit", value: "\(min(limit, 200))")
-            ],
-            limit: limit
-        )
-    }
-
     /// GET /v1/customerReviews/{reviewId}/response — returns nil if the
     /// developer hasn't responded yet (Apple returns an empty `data`).
     func fetchReviewResponse(reviewId: String) async throws -> CustomerReviewResponseResource? {
@@ -104,44 +90,6 @@ struct AnalyticsAPIClient {
             }
         }
         return Array(results.prefix(limit))
-    }
-
-    // MARK: - Sales reports (GET /v1/salesReports)
-
-    /// Downloads the gzip-compressed TSV sales report and parses it into a
-    /// `ReportTable`, same shape as the analytics reports use. Not wired
-    /// into the dashboard UI yet — hook it up to a "Revenue" tab the same
-    /// way the analytics categories are wired, if/when you need it.
-    func fetchSalesReport(
-        vendorNumber: String,
-        reportDate: String,          // "2026-08-14" for DAILY, "2026-08" for MONTHLY
-        frequency: String = "DAILY",
-        reportType: String = "SALES",
-        reportSubType: String = "SUMMARY",
-        version: String = "1_0"
-    ) async throws -> ReportTable {
-        var components = URLComponents(
-            url: baseURL.appendingPathComponent("v1/salesReports"),
-            resolvingAgainstBaseURL: false
-        )!
-        components.queryItems = [
-            URLQueryItem(name: "filter[frequency]", value: frequency),
-            URLQueryItem(name: "filter[reportDate]", value: reportDate),
-            URLQueryItem(name: "filter[reportType]", value: reportType),
-            URLQueryItem(name: "filter[reportSubType]", value: reportSubType),
-            URLQueryItem(name: "filter[vendorNumber]", value: vendorNumber),
-            URLQueryItem(name: "filter[version]", value: version)
-        ]
-
-        var request = URLRequest(url: components.url!)
-        request.setValue("Bearer \(try makeToken())", forHTTPHeaderField: "Authorization")
-        request.setValue("application/a-gzip", forHTTPHeaderField: "Accept")
-
-        let (data, response) = try await session.data(for: request)
-        try validate(response, data: data)
-
-        let decompressed = try Gzip.decompress(data)
-        return ReportParser.parseTSV(decompressed)
     }
 
     // MARK: - Generic JSON:API plumbing

@@ -10,7 +10,8 @@ import SwiftUI
 struct ProfileHeaderInfoView: View {
     let initials: String
     let name: String
-    let appCount: String
+    /// Shown under the name when known, such as "12 apps".
+    let subtitle: String?
     let avatarColor: Color
     
     var body: some View {
@@ -30,9 +31,11 @@ struct ProfileHeaderInfoView: View {
                     .fontWeight(.bold)
                     .foregroundColor(Color.primary)
                 
-                Text("\(appCount) Apps")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                }
             }
             
             Spacer()
