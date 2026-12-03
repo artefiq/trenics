@@ -196,6 +196,6 @@ Then add the PR 2 storage tests from the test plan.
 | # | Decision | When |
 |---|---|---|
 | Q8 | ~~Delete `AllAppsListView`, `AppListRowView`, `AccountsListView` and `AccountEditView`?~~ **Decided 2026-12-03: delete all four.** The old form's privacy note and its edit-mode title move into `CredentialsView`. | Done in step 1 |
-| Q9 | Approve [test-plan.md](test-plan.md): the seams, the 80% coverage bar, and the PR order | At the end |
+| Q9 | ~~Approve [test-plan.md](test-plan.md): the seams, the 80% coverage bar, and the PR order~~ **Decided 2026-12-03: approved, with the bar lowered to 70% and the CI line removed.** Tests run locally. | Done |
 | Q29 | TestFlight beta before submitting (proposed: one week of internal testing by Taufiq and Ryan) | Later |
 | Q30 | App Store screenshots from demo mode on the 6.9" simulator: dashboard, impressions drop with the AI insight, review themes, retention, onboarding | After all the polishing is done |
