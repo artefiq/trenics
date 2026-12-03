@@ -19,6 +19,7 @@ struct AccountSwitchBanner: View {
             Image(systemName: "checkmark.circle.fill")
                 .font(.title3)
                 .foregroundStyle(Color("primaryPurple"))
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text("Now using \(accountName)")

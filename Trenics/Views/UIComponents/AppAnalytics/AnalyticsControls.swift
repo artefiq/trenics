@@ -18,7 +18,7 @@ struct LastUpdatedLabel: View {
 
     var body: some View {
         if let date {
-            Text("Updated \(Self.phrase(for: date))")
+            Text(Self.phrase(for: date))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
@@ -26,9 +26,11 @@ struct LastUpdatedLabel: View {
 
     private static func phrase(for date: Date) -> String {
         if Calendar.current.isDateInToday(date) {
-            return "today at " + date.formatted(date: .omitted, time: .shortened)
+            let time = date.formatted(date: .omitted, time: .shortened)
+            return String(localized: "Updated today at \(time)")
         }
-        return date.formatted(.relative(presentation: .named))
+        let relative = date.formatted(.relative(presentation: .named))
+        return String(localized: "Updated \(relative)")
     }
 }
 
@@ -39,6 +41,7 @@ struct ErrorBanner: View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(.orange)
+                .accessibilityLabel("Warning")
             VStack(alignment: .leading, spacing: 6) {
                 Text(error.message)
                     .font(.footnote)
@@ -73,6 +76,7 @@ struct ErrorDetailsDisclosure: View {
                         Image(systemName: "chevron.right")
                             .font(.caption2.weight(.semibold))
                             .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                            .accessibilityHidden(true)
                     }
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -95,15 +99,17 @@ struct ErrorDetailsDisclosure: View {
 
 struct AnalyticsEmptyState: View {
     let systemImage: String
-    let title: String
-    let message: String
+    let title: LocalizedStringResource
+    let message: LocalizedStringResource
 
     var body: some View {
         VStack(spacing: 8) {
             Image(systemName: systemImage)
                 .font(.largeTitle)
                 .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
             Text(title).font(.headline)
+                .accessibilityAddTraits(.isHeader)
             Text(message)
                 .font(.footnote)
                 .foregroundStyle(.secondary)

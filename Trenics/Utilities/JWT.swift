@@ -7,8 +7,8 @@ enum JWTError: Error, LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidKey: return "That doesn't look like a .p8 key."
-        case .signingFailed: return "Failed to sign the JWT."
+        case .invalidKey: return String(localized: "That doesn't look like a .p8 key.")
+        case .signingFailed: return String(localized: "Failed to sign the JWT.")
         }
     }
 }

@@ -100,6 +100,8 @@ struct CredentialsView: View {
                             .font(.system(.body, design: .monospaced))
                             .frame(height: 120)
                             .border(Color.gray.opacity(0.3))
+                            .accessibilityLabel("Private key")
+                            .accessibilityHint("Paste the contents of your .p8 file")
 
                         Button("Import .p8 File...") {
                             isImporterPresented = true
@@ -129,6 +131,8 @@ struct CredentialsView: View {
                             // *after* you already have a key.
                             isGuidePresented = true
                         }
+                        // Without the inline symbol, which VoiceOver can't name.
+                        .accessibilityLabel("How do I get my Private Key?")
 
                         PrimaryButton(title: "Save") {
                             save()
@@ -191,7 +195,9 @@ struct CredentialsView: View {
             }
         } catch {
             // Nothing was saved, so stay on the form with the key still filled in.
-            errorMessage = "Couldn't save the key to the Keychain. Try again. (\(error.localizedDescription))"
+            errorMessage = String(
+                localized: "Couldn't save the key to the Keychain. Try again. (\(error.localizedDescription))"
+            )
             return
         }
 
@@ -223,12 +229,10 @@ struct CredentialsView: View {
                 )
 
                 privateKeyPEM = content
-                statusMessage =
-                    "Loaded key from \(url.lastPathComponent)"
+                statusMessage = String(localized: "Loaded key from \(url.lastPathComponent)")
 
             } catch {
-                errorMessage =
-                    "Couldn't read that file: \(error.localizedDescription)"
+                errorMessage = String(localized: "Couldn't read that file: \(error.localizedDescription)")
             }
 
         case .failure(let error):

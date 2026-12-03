@@ -19,14 +19,15 @@ nonisolated struct UserFacingError: Hashable, Sendable, Identifiable {
         self.init(message: Self.message(for: error), details: Self.details(for: error))
     }
 
-    static let keyRejected =
-        "This key was rejected. Check the Issuer ID and Key ID, and that the key has Admin access."
-    static let rateLimited = "Apple is limiting requests. Try again in a minute."
-    static let offline = "You're offline."
-    static let badKey = "That doesn't look like a .p8 key."
-    static let timedOut = "App Store Connect took too long to answer. Try again."
-    static let serverError = "App Store Connect is having trouble right now. Try again later."
-    static let generic = "Something went wrong talking to App Store Connect. Try again."
+    static let keyRejected = String(
+        localized: "This key was rejected. Check the Issuer ID and Key ID, and that the key has Admin access."
+    )
+    static let rateLimited = String(localized: "Apple is limiting requests. Try again in a minute.")
+    static let offline = String(localized: "You're offline.")
+    static let badKey = String(localized: "That doesn't look like a .p8 key.")
+    static let timedOut = String(localized: "App Store Connect took too long to answer. Try again.")
+    static let serverError = String(localized: "App Store Connect is having trouble right now. Try again later.")
+    static let generic = String(localized: "Something went wrong talking to App Store Connect. Try again.")
 
     static func message(for error: Error) -> String {
         switch error {

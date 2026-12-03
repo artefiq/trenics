@@ -2,13 +2,21 @@ import SwiftUI
 
 struct RatingHeroSection: View {
     let metrics: ReviewMetrics
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         AnalyticsSection(title: "Ratings", showsDivider: false) {
-            HStack(alignment: .top, spacing: 20) {
+            // Side by side normally; stacked at the accessibility sizes, where
+            // the histogram would otherwise be squeezed to nothing.
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: 20))
+            layout {
                 VStack(spacing: 4) {
                     Text(String(format: "%.2f", metrics.average))
-                        .font(.system(size: 44, weight: .bold, design: .rounded))
+                        .scaledSystemFont(size: 44, relativeTo: .largeTitle, weight: .bold, design: .rounded)
+                        .minimumScaleFactor(0.6)
+                        .lineLimit(1)
                     StarRatingView(rating: Int(metrics.average.rounded()), size: 14)
                     Text("\(metrics.total) reviews")
                         .font(.caption2)
@@ -22,7 +30,10 @@ struct RatingHeroSection: View {
                         .foregroundStyle(delta.isPositive ? .green : .red)
                     }
                 }
-                .frame(width: 110)
+                .frame(width: dynamicTypeSize.isAccessibilitySize ? nil : 110)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Average rating")
+                .accessibilityValue(spokenAverage)
 
                 RatingHistogramView(buckets: metrics.histogram)
             }
@@ -44,5 +55,12 @@ struct RatingHeroSection: View {
         .background(Color.cardBG)
         .clipShape(RoundedRectangle(cornerRadius: 14))
         .shadow(color: .black.opacity(0.05), radius: 4, y: 2)
+    }
+
+    private var spokenAverage: String {
+        let average = String(format: "%.2f", metrics.average)
+        var text = String(localized: "\(average) out of 5, from \(metrics.total) reviews")
+        if let delta = metrics.averageDelta { text += ", " + delta.spokenDescription }
+        return text
     }
 }

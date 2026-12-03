@@ -12,7 +12,7 @@ struct PrivateKeyGuideSheet: View {
 
     private struct Step: Identifiable {
         let id: Int
-        let title: String
+        let title: LocalizedStringResource
         /// Markdown, so step one can carry a link.
         let detail: LocalizedStringKey
     }

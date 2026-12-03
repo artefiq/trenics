@@ -7,7 +7,9 @@ nonisolated struct KeychainError: Error, LocalizedError, Equatable {
 
     var errorDescription: String? {
         let detail = SecCopyErrorMessageString(status, nil) as String? ?? "Unknown error"
-        return "Keychain error \(status): \(detail)"
+        // A plain string, so the code isn't grouped like a number ("-25,308").
+        let code = String(status)
+        return String(localized: "Keychain error \(code): \(detail)")
     }
 }
 

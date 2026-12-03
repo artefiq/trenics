@@ -1,0 +1,1029 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ and %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ and %2$@"
+          }
+        }
+      }
+    },
+    "%@ convert" : {
+
+    },
+    "%@ crashes" : {
+
+    },
+    "%@ deletions" : {
+
+    },
+    "%@ downloads" : {
+
+    },
+    "%@ impressions" : {
+
+    },
+    "%@ not available" : {
+
+    },
+    "%@ out of 5, from %lld reviews" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ out of 5, from %2$lld reviews"
+          }
+        }
+      }
+    },
+    "%@ sessions" : {
+
+    },
+    "%@ stars" : {
+
+    },
+    "%@ stars from %lld reviews" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ stars from %2$lld reviews"
+          }
+        }
+      }
+    },
+    "%@ still using the app" : {
+
+    },
+    "%@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%@, and %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, and %2$@"
+          }
+        }
+      }
+    },
+    "%lld" : {
+
+    },
+    "%lld apps" : {
+
+    },
+    "%lld arrived in the last %lld days." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld arrived in the last %2$lld days."
+          }
+        }
+      }
+    },
+    "%lld of %lld metrics need attention this week. %@ are down." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld metrics need attention this week. %3$@ are down."
+          }
+        }
+      }
+    },
+    "%lld of %lld metrics need attention this week. %@ is down." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld metrics need attention this week. %3$@ is down."
+          }
+        }
+      }
+    },
+    "%lld out of 5 stars" : {
+
+    },
+    "%lld reviews" : {
+
+    },
+    "%lld reviews, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld reviews, %2$@"
+          }
+        }
+      }
+    },
+    "%lld stars" : {
+
+    },
+    "%lld." : {
+
+    },
+    "%lldD" : {
+      "comment" : "Time range picker: days, e.g. 7D"
+    },
+    "%lld★" : {
+
+    },
+    "(%lld)" : {
+
+    },
+    "0%" : {
+
+    },
+    "1 app" : {
+
+    },
+    "A rating dip alongside a volume spike usually means a release regression" : {
+
+    },
+    "A strong leading indicator for retention drops" : {
+
+    },
+    "API key needed" : {
+
+    },
+    "Account Label" : {
+
+    },
+    "Accounts" : {
+
+    },
+    "Across %lld apps you have %lld reviews averaging %@ out of 5." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Across %1$lld apps you have %2$lld reviews averaging %3$@ out of 5."
+          }
+        }
+      }
+    },
+    "Across 1 app you have %lld reviews averaging %@ out of 5." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Across 1 app you have %1$lld reviews averaging %2$@ out of 5."
+          }
+        }
+      }
+    },
+    "Active" : {
+
+    },
+    "Add a new key" : {
+
+    },
+    "Add an App Store Connect account from your profile to see your apps here." : {
+
+    },
+    "Add another account" : {
+
+    },
+    "Add your App Store Connect API key before loading analytics." : {
+
+    },
+    "Add your first App Store Connect account to start viewing your app statistics." : {
+
+    },
+    "All %lld metrics are steady or improving this week." : {
+
+    },
+    "All 1 metric is steady or improving this week." : {
+
+    },
+    "All your app numbers" : {
+
+    },
+    "App" : {
+
+    },
+    "App Store Connect is having trouble right now. Try again later." : {
+
+    },
+    "App Store Connect took too long to answer. Try again." : {
+
+    },
+    "Apple hasn't produced impression or download data for this app in the selected period." : {
+
+    },
+    "Apple hasn't produced session, retention or deletion data for this app in the selected period." : {
+
+    },
+    "Apple is limiting requests. Try again in a minute." : {
+
+    },
+    "Apple isn't exposing a \"%@\" report for this app yet. A newly created ONGOING request can take up to 48 hours to start producing data." : {
+
+    },
+    "Apps" : {
+
+    },
+    "Average rating" : {
+
+    },
+    "Average rating over time" : {
+
+    },
+    "Avg. score" : {
+
+    },
+    "Best rated" : {
+
+    },
+    "Both lines share one timeline so you can see whether downloads follow impressions. When impressions rise and downloads stay flat, more people are seeing your app without being convinced by it." : {
+
+    },
+    "By device" : {
+
+    },
+    "By source" : {
+
+    },
+    "CONNECT API KEY" : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Checking for a response…" : {
+
+    },
+    "Checking which app needs your attention…" : {
+
+    },
+    "Clear" : {
+
+    },
+    "Clear search" : {
+
+    },
+    "Click Generate, then download the key file" : {
+
+    },
+    "Click [here](https://appstoreconnect.apple.com/access/integrations/api). Sign in with the Apple ID that manages your app." : {
+
+    },
+    "Close" : {
+
+    },
+    "Collapsed" : {
+
+    },
+    "Come back and paste them in" : {
+
+    },
+    "Connect your App Store account" : {
+
+    },
+    "Conversion" : {
+
+    },
+    "Copy your Key ID and Issuer ID" : {
+
+    },
+    "Couldn't load reviews for %@." : {
+
+    },
+    "Couldn't load your apps" : {
+
+    },
+    "Couldn't read that file: %@" : {
+
+    },
+    "Couldn't remove the account" : {
+
+    },
+    "Couldn't save the key to the Keychain. Try again. (%@)" : {
+
+    },
+    "Count" : {
+
+    },
+    "Crash rate" : {
+
+    },
+    "Crashes" : {
+
+    },
+    "Crashes by app version" : {
+
+    },
+    "Crashes over time" : {
+
+    },
+    "Crashes split by the version people were running. One version carrying most of them points at a regression you shipped in that release rather than a long-standing bug." : {
+
+    },
+    "D%lld" : {
+
+    },
+    "Dark Mode" : {
+
+    },
+    "Date" : {
+
+    },
+    "Day" : {
+
+    },
+    "Day %lld" : {
+
+    },
+    "Day 1" : {
+
+    },
+    "Day 1, 7 and 28 are the share of new users still active after that many days. Sessions count how often the app was opened. Deletions are uninstalls — the opposite of retention. Crash rate is crashes per session, and a rise here usually shows up as a retention drop shortly afterwards." : {
+
+    },
+    "Day 28" : {
+
+    },
+    "Day 7" : {
+
+    },
+    "Days since install" : {
+
+    },
+    "Delete" : {
+
+    },
+    "Delete %@?" : {
+
+    },
+    "Delete Account" : {
+
+    },
+    "Deletions" : {
+
+    },
+    "Deletions by app version" : {
+
+    },
+    "Deletions plotted against sessions over the same window" : {
+
+    },
+    "Demo" : {
+
+    },
+    "Demo account, showing sample data" : {
+
+    },
+    "Details" : {
+
+    },
+    "Discovery & Engagement" : {
+
+    },
+    "Discovery funnel" : {
+
+    },
+    "Download type" : {
+
+    },
+    "Downloads" : {
+
+    },
+    "Each point is the share of people who installed your app and were still using it that many days later. The curve always falls; what matters is how fast. A sharp drop in the first day usually points at onboarding, while a slide later on points at whether the app stays useful." : {
+
+    },
+    "Edit" : {
+
+    },
+    "Edit account" : {
+
+    },
+    "Engagement vs churn" : {
+
+    },
+    "Every chart comes with a short answer to “what does it mean?”" : {
+
+    },
+    "Expanded" : {
+
+    },
+    "Explained in" : {
+
+    },
+    "Extracted on-device from your review text — tap one to filter" : {
+
+    },
+    "Failed to decode response: %@" : {
+
+    },
+    "Failed to decompress the report segment." : {
+
+    },
+    "Failed to sign the JWT." : {
+
+    },
+    "Finding what people keep mentioning…" : {
+
+    },
+    "First-time downloads are new people. Redownloads are people who had your app before and came back. Growth comes from the first number; the second is a sign of how well you are remembered." : {
+
+    },
+    "First-time installs versus redownloads" : {
+
+    },
+    "Generated on-device" : {
+
+    },
+    "Go to Users and Access" : {
+
+    },
+    "HTTP %lld: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "HTTP %1$lld: %2$@"
+          }
+        }
+      }
+    },
+    "Headline numbers" : {
+
+    },
+    "Hello, %@" : {
+
+    },
+    "Hides the summary" : {
+
+    },
+    "Holding steady" : {
+
+    },
+    "How do I get my Private Key?" : {
+
+    },
+    "How many people saw and downloaded your app." : {
+
+    },
+    "How often your app crashed on each day. A sudden spike almost always lines up with a release, so compare the date of a jump against when you last shipped." : {
+
+    },
+    "How to get your token" : {
+
+    },
+    "Import .p8 File..." : {
+
+    },
+    "Impression → download" : {
+
+    },
+    "Impressions" : {
+
+    },
+    "Impressions and downloads over time" : {
+
+    },
+    "Impressions vs downloads" : {
+
+    },
+    "Impressions, retention, and reviews — updated for every app you own." : {
+
+    },
+    "Installs & Deletions" : {
+
+    },
+    "Invalid URL." : {
+
+    },
+    "Issuer ID" : {
+
+    },
+    "Issuer: %@" : {
+
+    },
+    "It's in the menu at the top of the page." : {
+
+    },
+    "Its API key will be removed from this device. You can add it again at any time." : {
+
+    },
+    "Its API key will be removed from this device. Your apps and data in App Store Connect are not affected." : {
+
+    },
+    "Key ID" : {
+
+    },
+    "Keychain error %d: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Keychain error %1$d: %2$@"
+          }
+        }
+      }
+    },
+    "Label for this account" : {
+
+    },
+    "Leave Demo" : {
+
+    },
+    "Let’s turn your data into growth." : {
+
+    },
+    "Loaded key from %@" : {
+
+    },
+    "Loading discovery data…" : {
+
+    },
+    "Loading figures" : {
+
+    },
+    "Loading metrics %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Loading metrics %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Loading retention data…" : {
+
+    },
+    "Loading reviews…" : {
+
+    },
+    "Loading your apps…" : {
+
+    },
+    "Log Out" : {
+
+    },
+    "Log out of %@?" : {
+
+    },
+    "Looking across your apps…" : {
+
+    },
+    "Lowest rated" : {
+
+    },
+    "Metric" : {
+
+    },
+    "NEXT" : {
+
+    },
+    "Needs your attention" : {
+
+    },
+    "Negative" : {
+
+    },
+    "Neutral" : {
+
+    },
+    "Next Step" : {
+
+    },
+    "No %@ data has been generated yet for this app." : {
+
+    },
+    "No Issuer ID" : {
+
+    },
+    "No account connected" : {
+
+    },
+    "No account yet" : {
+
+    },
+    "No accounts yet" : {
+
+    },
+    "No app matches “%@”." : {
+
+    },
+    "No apps found" : {
+
+    },
+    "No breakdown available in this report." : {
+
+    },
+    "No data available for this app yet." : {
+
+    },
+    "No data returned." : {
+
+    },
+    "No discovery data yet" : {
+
+    },
+    "No matches" : {
+
+    },
+    "No recommendation for this period." : {
+
+    },
+    "No reviews in this period match the current filters." : {
+
+    },
+    "No reviews yet" : {
+
+    },
+    "No usage data yet" : {
+
+    },
+    "No week-on-week comparison yet, so there is nothing to flag." : {
+
+    },
+    "Not answered" : {
+
+    },
+    "Not enough data to summarise this period yet." : {
+
+    },
+    "Not loaded yet" : {
+
+    },
+    "Nothing matches" : {
+
+    },
+    "Now using %@" : {
+
+    },
+    "OK" : {
+
+    },
+    "On-device summaries aren't available right now." : {
+
+    },
+    "Open App Store Connect" : {
+
+    },
+    "Open the Integrations tab" : {
+
+    },
+    "Overview" : {
+
+    },
+    "Page %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Page %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Paste the contents of your .p8 file" : {
+
+    },
+    "Per session" : {
+
+    },
+    "Positive" : {
+
+    },
+    "Preferences" : {
+
+    },
+    "Private Key (.p8 contents)" : {
+
+    },
+    "Private key" : {
+
+    },
+    "Product Page Views" : {
+
+    },
+    "Profile" : {
+
+    },
+    "Rating" : {
+
+    },
+    "Rating over time" : {
+
+    },
+    "Ratings" : {
+
+    },
+    "Reading your numbers…" : {
+
+    },
+    "Remove the sample data" : {
+
+    },
+    "Retained" : {
+
+    },
+    "Retention" : {
+
+    },
+    "Retention curve" : {
+
+    },
+    "Return here, paste the .p8 file contents into the Private Key field, and fill in the two IDs." : {
+
+    },
+    "Reviews" : {
+
+    },
+    "Reviews grouped by tone: four and five stars count as positive, three as neutral, and one or two as negative. The split matters more than the average — a mix of fives and ones averages the same as a pile of threes but means something very different." : {
+
+    },
+    "Role required: Admin" : {
+
+    },
+    "Sample data" : {
+
+    },
+    "Save" : {
+
+    },
+    "Scores are averaged from written reviews, not the App Store's overall rating." : {
+
+    },
+    "Search" : {
+
+    },
+    "Search apps" : {
+
+    },
+    "Search, Browse, Referrer, Apple Ads" : {
+
+    },
+    "Sentiment" : {
+
+    },
+    "Sessions" : {
+
+    },
+    "Sessions and deletions over time" : {
+
+    },
+    "Share of installs still active on each day" : {
+
+    },
+    "Show original language" : {
+
+    },
+    "Shows the summary and standout apps" : {
+
+    },
+    "Sign In & Out" : {
+
+    },
+    "Something went wrong talking to App Store Connect. Try again." : {
+
+    },
+    "Spikes and dips lined up on one timeline" : {
+
+    },
+    "Still using the app" : {
+
+    },
+    "Summary" : {
+
+    },
+    "Switch accounts and change settings" : {
+
+    },
+    "Switches to this account" : {
+
+    },
+    "Tap a filter below to narrow the list" : {
+
+    },
+    "Tap to change" : {
+
+    },
+    "That doesn't look like a .p8 key." : {
+
+    },
+    "The % of users still using your app days after installing." : {
+
+    },
+    "The Issuer ID is at the top of the page. The Key ID is shown next to your new key." : {
+
+    },
+    "The account \"%@\" is missing an issuer ID, key ID or .p8 private key. Add them from the Accounts screen to load analytics." : {
+
+    },
+    "The big number is the average of the written reviews in this period, and the bars show how many landed on each star. A healthy app is usually top-heavy; a bulge at one star means a specific complaint rather than general dissatisfaction." : {
+
+    },
+    "The countries your app is being seen in most. A country high here but low on downloads is often a localisation gap rather than a lack of interest." : {
+
+    },
+    "The downloaded report segment was not valid gzip data." : {
+
+    },
+    "The funnel follows one journey: your app is seen, someone opens the product page, and then installs. The percentage between each bar is how many people carried on to the next step. A steep drop tells you which step is losing people." : {
+
+    },
+    "The label is only for telling accounts apart in this app. It isn't sent to Apple. Your private key never leaves this device: it's stored in the Keychain and used only to sign requests to App Store Connect." : {
+
+    },
+    "The line is how much your app is being used; the bars are people removing it. Seen together they tell a fuller story than either alone — deletions climbing while sessions fall is churn, whereas both climbing usually just means growth." : {
+
+    },
+    "The line is your average rating per day and the bars are how many reviews arrived. A dip in the line at the same time as a jump in the bars usually means a release upset people, because unhappy users write reviews in bursts." : {
+
+    },
+    "The on-device model is still downloading. Try again shortly." : {
+
+    },
+    "The period at a glance" : {
+
+    },
+    "Themes & Reviews" : {
+
+    },
+    "Then make sure “App Store Connect API” is selected on the left." : {
+
+    },
+    "This account has no apps in App Store Connect." : {
+
+    },
+    "This app has no customer reviews in the selected period." : {
+
+    },
+    "This device doesn't support on-device summaries." : {
+
+    },
+    "This is the role that unlocks the data this app needs. Other roles will fail, more on why above." : {
+
+    },
+    "This key was rejected. Check the Issuer ID and Key ID, and that the key has Admin access." : {
+
+    },
+    "Time range" : {
+
+    },
+    "Top territories" : {
+
+    },
+    "Translate to English" : {
+
+    },
+    "Translated to English" : {
+
+    },
+    "Try Again" : {
+
+    },
+    "Try with sample data" : {
+
+    },
+    "Turn on Apple Intelligence in Settings to see on-device summaries." : {
+
+    },
+    "Under Access, choose Admin" : {
+
+    },
+    "Uninstalls split by version. If one release is losing far more people than the others, whatever changed in it is worth a close look." : {
+
+    },
+    "Unnamed Account" : {
+
+    },
+    "Updated %@" : {
+
+    },
+    "Updated just now" : {
+
+    },
+    "Updated today at %@" : {
+
+    },
+    "Use the plus button above the key list. Give it a name — that's just for your own reference." : {
+
+    },
+    "Warning" : {
+
+    },
+    "We'll use this to read your own app's numbers. Nothing is shared publicly." : {
+
+    },
+    "Welcome" : {
+
+    },
+    "What does it mean?" : {
+
+    },
+    "Where people drop off between seeing and installing" : {
+
+    },
+    "Where people were when they saw your app. Search means they typed something, Browse means the App Store surfaced you, and Referrer means another app or site sent them. Search-heavy traffic usually rewards keywords; browse-heavy traffic rewards your icon and screenshots." : {
+
+    },
+    "Which devices your audience is on. It tells you which screen sizes your screenshots and layout most need to look right on." : {
+
+    },
+    "Working on it" : {
+
+    },
+    "Working out what to do…" : {
+
+    },
+    "You can only download it once. Save it somewhere safe before leaving the page." : {
+
+    },
+    "You need to be the Account Holder, or already have the Admin role, to generate a key with the right access. Developer, App Manager and Marketing roles won't work here — Apple blocks them from this data. If you're not sure what role you have, ask whoever set up your App Store Connect account." : {
+
+    },
+    "You're offline." : {
+
+    },
+    "Your Apps" : {
+
+    },
+    "Your apps and stats have already switched." : {
+
+    },
+    "Your response" : {
+
+    },
+    "Your star rating and what people say about your app." : {
+
+    },
+    "You’re" : {
+
+    },
+    "all set!" : {
+
+    },
+    "down %@ percent" : {
+
+    },
+    "down %@ points" : {
+
+    },
+    "down %@ stars" : {
+
+    },
+    "impressions" : {
+
+    },
+    "in one place." : {
+
+    },
+    "no change" : {
+
+    },
+    "plain English." : {
+
+    },
+    "retention" : {
+
+    },
+    "reviews" : {
+
+    },
+    "up %@ percent" : {
+
+    },
+    "up %@ points" : {
+
+    },
+    "up %@ stars" : {
+
+    },
+    "—" : {
+
+    },
+    "— %@" : {
+
+    },
+    "“%@”" : {
+
+    },
+    "•" : {
+
+    },
+    "􀁜 How do I get my Private Key?" : {
+
+    }
+  },
+  "version" : "1.0"
+}

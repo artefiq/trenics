@@ -57,13 +57,15 @@ struct AIThinkingIndicator: View {
             size: size,
             rotatesCenter: style == .insight
         )
+        // Pure animation; the text beside it says what's happening.
+        .accessibilityHidden(true)
     }
 }
 
 /// Indicator and text side by side, for a single row inside a card.
 struct AIThinkingRow: View {
     var style: AIThinkingIndicator.Style = .insight
-    let text: String
+    let text: LocalizedStringResource
 
     var body: some View {
         HStack(spacing: 10) {
@@ -80,7 +82,7 @@ struct AIThinkingRow: View {
 /// and the wait is the only thing in it.
 struct AIThinkingBlock: View {
     var style: AIThinkingIndicator.Style = .insight
-    let text: String
+    let text: LocalizedStringResource
 
     var body: some View {
         VStack(spacing: 12) {
@@ -102,7 +104,7 @@ struct AIThinkingBlock: View {
 /// being fetched, so it doesn't claim to be doing something it isn't.
 struct DataLoadingView: View {
     let symbol: String
-    let text: String
+    let text: LocalizedStringResource
     var size: CGFloat = 76
 
     var body: some View {
@@ -120,6 +122,7 @@ struct DataLoadingView: View {
                 satelliteScale: 0.4,
                 radiusScale: 1.15
             )
+            .accessibilityHidden(true)
             Text(text)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)

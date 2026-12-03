@@ -15,6 +15,8 @@ struct DiscoveryTrendChart: View {
                 )
                 .foregroundStyle(by: .value("Metric", "Impressions"))
                 .interpolationMethod(.monotone)
+                .accessibilityLabel(point.date.chartAccessibilityLabel)
+                .accessibilityValue(String(localized: "\(point.value.compactFormatted) impressions"))
             }
             ForEach(downloads) { point in
                 LineMark(
@@ -24,6 +26,8 @@ struct DiscoveryTrendChart: View {
                 )
                 .foregroundStyle(by: .value("Metric", "Downloads"))
                 .interpolationMethod(.monotone)
+                .accessibilityLabel(point.date.chartAccessibilityLabel)
+                .accessibilityValue(String(localized: "\(point.value.compactFormatted) downloads"))
             }
         }
         .chartForegroundStyleScale([
@@ -42,5 +46,16 @@ struct DiscoveryTrendChart: View {
             }
         }
         .frame(height: 200)
+        // Axis labels collide past this size; the data itself reaches VoiceOver
+        // through the per-point labels and the Audio Graph below.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .accessibilityChartDescriptor(DateSeriesChartDescriptor(
+            title: String(localized: "Impressions and downloads over time"),
+            valueTitle: String(localized: "Count"),
+            series: [
+                .init(name: String(localized: "Impressions"), points: impressions),
+                .init(name: String(localized: "Downloads"), points: downloads)
+            ]
+        ))
     }
 }

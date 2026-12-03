@@ -5,7 +5,17 @@ import Foundation
 nonisolated enum ReviewSentiment: String, CaseIterable, Sendable, Codable {
     case positive, neutral, negative
 
+    /// English, for the facts handed to the on-device model.
     var label: String { rawValue.capitalized }
+
+    /// What the UI shows.
+    var displayName: LocalizedStringResource {
+        switch self {
+        case .positive: "Positive"
+        case .neutral: "Neutral"
+        case .negative: "Negative"
+        }
+    }
 
     /// Star-based fallback for when on-device classification is unavailable.
     static func fromRating(_ rating: Int) -> ReviewSentiment {

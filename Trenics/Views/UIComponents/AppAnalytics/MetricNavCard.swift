@@ -4,8 +4,8 @@ import SwiftUI
 /// fixed copy explaining what the metric is, not a figure — the numbers live
 /// on the page behind it, and this screen's job is to say which page to open.
 struct MetricNavCard: View {
-    let title: String
-    let description: String
+    let title: LocalizedStringResource
+    let description: LocalizedStringResource
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -24,11 +24,13 @@ struct MetricNavCard: View {
                 .font(.headline)
                 .foregroundStyle(.secondary)
                 .padding(.top, 4)
+                .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)
         .background(Color.cardBG)
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .shadow(color: Color.primaryPurple.opacity(0.1), radius: 6, y: 1)
+        .accessibilityElement(children: .combine)
     }
 }

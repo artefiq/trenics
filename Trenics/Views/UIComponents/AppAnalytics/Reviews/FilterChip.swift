@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct FilterChip: View {
-    let label: String
+    let label: LocalizedStringResource
     let isSelected: Bool
     var tint: Color = Color("primaryPurple")
     let action: () -> Void
@@ -18,5 +18,6 @@ struct FilterChip: View {
                 .foregroundStyle(isSelected ? tint : Color.primary)
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
