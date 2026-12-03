@@ -286,10 +286,11 @@ struct ProfileView: View {
 }
 
 // MARK: - PREVIEW
-struct ProfileView_Previews: PreviewProvider {
-    static var previews: some View {
-        NavigationStack {
-            ProfileView(accountsStore: .inMemory())
-        }
+// DEBUG only, like `AccountsStore.inMemory` it uses.
+#if DEBUG
+#Preview {
+    NavigationStack {
+        ProfileView(accountsStore: .inMemory())
     }
 }
+#endif
