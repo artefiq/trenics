@@ -42,6 +42,7 @@ enum AccountSummaryLoader {
                     group.addTask {
                         await snapshot(
                             for: app,
+                            account: account.id,
                             client: client,
                             forceRefresh: forceRefresh,
                             cache: cache
@@ -74,11 +75,12 @@ enum AccountSummaryLoader {
     /// there would silently truncate what the Reviews tab shows.
     private static func snapshot(
         for app: AppResource,
+        account: UUID,
         client: any AppStoreConnectAPI,
         forceRefresh: Bool,
         cache: AnalyticsCacheStore
     ) async -> (AppRatingSnapshot?, String, Date?) {
-        let key = "\(app.id)-rating-snapshot"
+        let key = CacheKey.ratingSnapshot(account: account, appId: app.id)
         if !forceRefresh,
            let cached = await cache.load(AppRatingSnapshot.self, key: key),
            AnalyticsCacheStore.isFreshForToday(cached.fetchedAt) {

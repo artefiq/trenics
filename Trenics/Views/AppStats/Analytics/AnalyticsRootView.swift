@@ -90,7 +90,7 @@ struct AnalyticsRootView: View {
     private func loadFreshness() async {
         let cached = await AnalyticsCacheStore.shared.load(
             AppDashboardMetrics.self,
-            key: "\(app.id)-dashboard-metrics"
+            key: .dashboardMetrics(account: account.id, appId: app.id)
         )
         lastUpdated = cached?.fetchedAt
     }

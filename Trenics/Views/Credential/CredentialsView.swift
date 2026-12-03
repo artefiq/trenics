@@ -172,10 +172,16 @@ struct CredentialsView: View {
             )
         )
 
-        if existingAccount != nil {
-            accountsStore.updateAccount(account)
-        } else {
-            accountsStore.addAccount(account)
+        do {
+            if existingAccount != nil {
+                try accountsStore.updateAccount(account)
+            } else {
+                try accountsStore.addAccount(account)
+            }
+        } catch {
+            // Nothing was saved, so stay on the form with the key still filled in.
+            errorMessage = "Couldn't save the key to the Keychain. Try again. (\(error.localizedDescription))"
+            return
         }
 
         dismiss()
@@ -224,9 +230,7 @@ struct CredentialsView: View {
 
 private extension AccountsStore {
     static var preview: AccountsStore {
-        let store = AccountsStore()
-
-        store.accounts = [
+        .inMemory([
             APIAccount(
                 id: UUID(),
                 label: "My App Store Account",
@@ -239,9 +243,7 @@ private extension AccountsStore {
                 -----END PRIVATE KEY-----
                 """
             )
-        ]
-
-        return store
+        ])
     }
 }
 
@@ -250,7 +252,7 @@ struct CredentialsView_Previews: PreviewProvider {
         Group {
             NavigationStack {
                 CredentialsView(
-                    accountsStore: AccountsStore()
+                    accountsStore: .inMemory()
                 )
             }
             .previewDisplayName("Add Account")

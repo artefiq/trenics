@@ -29,7 +29,7 @@ enum DashboardMetricsLoader {
         forceRefresh: Bool = false,
         cache: AnalyticsCacheStore = .shared
     ) async -> Loaded {
-        let key = "\(app.id)-dashboard-metrics"
+        let key = CacheKey.dashboardMetrics(account: account.id, appId: app.id)
         if !forceRefresh,
            let cached = await cache.load(AppDashboardMetrics.self, key: key),
            AnalyticsCacheStore.isFreshForToday(cached.fetchedAt) {
