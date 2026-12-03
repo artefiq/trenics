@@ -17,10 +17,14 @@ final class AppIconStore: ObservableObject {
     @Published private(set) var urls: [String: URL?] = [:]
 
     private var inFlight: Set<String> = []
-    private let cache = AnalyticsCacheStore.shared
+    private let cache: AnalyticsCacheStore
     private let freshness: TimeInterval = 7 * 24 * 60 * 60
     /// Comfortably above @3x for the 48pt tiles, and small enough to stay cheap.
     private let pixelSize = 180
+
+    init(cache: AnalyticsCacheStore = .shared) {
+        self.cache = cache
+    }
 
     func url(for appId: String) -> URL? {
         urls[appId] ?? nil
@@ -43,7 +47,8 @@ final class AppIconStore: ObservableObject {
             return
         }
 
-        let client: any AppStoreConnectAPI = AppStoreConnectClient(account: account)
+        // Through makeClient, so the demo account never reaches the network.
+        let client = account.makeClient()
         do {
             let asset = try await client.fetchAppIcon(appId: appId)
             let resolved = asset?.url(size: pixelSize)

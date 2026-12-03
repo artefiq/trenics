@@ -1,0 +1,66 @@
+# Releasing Trenics
+
+What to fill in on App Store Connect, and the steps for each upload. Version 1.0 is the first release.
+
+## App information
+
+| Field | Value |
+|---|---|
+| Name | Trenics |
+| Category | Productivity |
+| Privacy Policy URL | `https://artefiq.github.io/trenics/privacy/` (from [privacy.md](privacy.md), once GitHub Pages is on) |
+| Age rating | 4+ (no objectionable content) |
+
+## App Privacy ("nutrition label")
+
+Answer **"No, we do not collect data from this app."** That gives the label **Data Not Collected**.
+
+Why that's true:
+
+- No analytics, ads, crash-reporting or other third-party SDKs. The project has no package dependencies.
+- No server of ours. The app talks only to Apple's App Store Connect API, with the user's own key.
+- Keys stay in the Keychain on the device. Reports, reviews and icons are cached on the device.
+- AI insights (Foundation Models) and translation (Translation framework) run on the device.
+
+`Trenics/PrivacyInfo.xcprivacy` says the same: no tracking, no collected data types. It also declares the two required-reason APIs the app uses:
+
+| API | Reason | Used for |
+|---|---|---|
+| `UserDefaults` | `CA92.1`: read and written by the app itself | Account list (without keys) and the dark mode switch |
+| File timestamps | `C617.1`: files in the app's own container | Checking the age of cached reports and icons |
+
+If a dependency or a new API is ever added, update both the manifest and this page.
+
+## Export compliance
+
+`ITSAppUsesNonExemptEncryption` is `NO` in both app configurations. The only cryptography is HTTPS and CryptoKit's ES256 signing of App Store Connect tokens, which is authentication and is exempt. App Store Connect therefore won't ask the encryption question on each upload.
+
+## App Review notes
+
+Paste this into **App Review Information → Notes**:
+
+> Trenics shows a developer's own App Store Connect analytics and reviews, so using it for real needs an App Store Connect API key from a developer account.
+>
+> You don't need a key to review it. On the last onboarding page, tap **"Try with sample data"**. That opens a demo account with three made-up apps and their impressions, retention and reviews, and everything in the app works. The demo never contacts App Store Connect. To leave it, open the profile (top right) and tap **Leave Demo**.
+>
+> AI summaries need a device with Apple Intelligence turned on. On other devices the numbers still show, with a short note in place of the summary.
+
+Leave **Sign-in required** unchecked: there's no Trenics account, and the demo covers the whole app.
+
+## Versions and builds
+
+- **Version** (`MARKETING_VERSION`) is **1.0** for the first release.
+- **Build** (`CURRENT_PROJECT_VERSION`) must go up for every upload, including uploads that are rejected or only reach TestFlight. Bump it in both app configurations (Debug and Release) in the same commit as the release notes.
+- Archive from `main` with the **Release** configuration: Product → Archive, then Distribute App → App Store Connect.
+
+## When Apple approves it
+
+Tag the commit that was uploaded and push the tag:
+
+```bash
+git tag -a v1.0 -m "Trenics 1.0" <commit>
+```
+
+```bash
+git push origin v1.0
+```
