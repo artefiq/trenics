@@ -42,9 +42,13 @@ struct DiscoveryMetrics: Sendable, Equatable {
 
             let impressionRows = eventRows(discovery, eventColumn: eventColumn, keyword: "impression")
             let pageViewRows = eventRows(discovery, eventColumn: eventColumn, keyword: "page view")
+            // Totals and breakdowns cover the selected range; the series and
+            // deltas below need the older rows too.
+            let rangeImpressions = MetricExtractor.rows(impressionRows, dateColumn: dateColumn, within: range, now: now)
+            let rangePageViews = MetricExtractor.rows(pageViewRows, dateColumn: dateColumn, within: range, now: now)
 
-            metrics.impressions = MetricExtractor.total(impressionRows, valueColumn: valueColumn)
-            metrics.pageViews = MetricExtractor.total(pageViewRows, valueColumn: valueColumn)
+            metrics.impressions = MetricExtractor.total(rangeImpressions, valueColumn: valueColumn)
+            metrics.pageViews = MetricExtractor.total(rangePageViews, valueColumn: valueColumn)
 
             let series = MetricExtractor.dailySeries(
                 impressionRows, dateColumn: dateColumn, valueColumn: valueColumn
@@ -54,17 +58,17 @@ struct DiscoveryMetrics: Sendable, Equatable {
             metrics.impressionsDelta = .between(current: totals.current, previous: totals.previous)
 
             metrics.sourceBreakdown = MetricExtractor.breakdown(
-                impressionRows,
+                rangeImpressions,
                 dimensionColumn: MetricExtractor.columnIndex(discovery, matching: ["source type", "source"]),
                 valueColumn: valueColumn
             )
             metrics.territoryBreakdown = MetricExtractor.breakdown(
-                impressionRows,
+                rangeImpressions,
                 dimensionColumn: MetricExtractor.columnIndex(discovery, matching: ["territory", "country"]),
                 valueColumn: valueColumn
             )
             metrics.deviceBreakdown = MetricExtractor.breakdown(
-                impressionRows,
+                rangeImpressions,
                 dimensionColumn: MetricExtractor.columnIndex(discovery, matching: ["device"]),
                 valueColumn: valueColumn
             )
@@ -74,7 +78,9 @@ struct DiscoveryMetrics: Sendable, Equatable {
             let valueColumn = MetricExtractor.valueColumn(downloadsTable)
             let dateColumn = MetricExtractor.dateColumn(downloadsTable)
 
-            metrics.downloads = MetricExtractor.total(downloadsTable.rows, valueColumn: valueColumn)
+            let rangeDownloads = MetricExtractor.rows(downloadsTable.rows, dateColumn: dateColumn, within: range, now: now)
+
+            metrics.downloads = MetricExtractor.total(rangeDownloads, valueColumn: valueColumn)
 
             let series = MetricExtractor.dailySeries(
                 downloadsTable.rows, dateColumn: dateColumn, valueColumn: valueColumn
@@ -84,13 +90,13 @@ struct DiscoveryMetrics: Sendable, Equatable {
             metrics.downloadsDelta = .between(current: totals.current, previous: totals.previous)
 
             metrics.downloadTypeBreakdown = MetricExtractor.breakdown(
-                downloadsTable.rows,
+                rangeDownloads,
                 dimensionColumn: MetricExtractor.columnIndex(downloadsTable, matching: ["download type", "type"]),
                 valueColumn: valueColumn
             )
             if metrics.territoryBreakdown.isEmpty {
                 metrics.territoryBreakdown = MetricExtractor.breakdown(
-                    downloadsTable.rows,
+                    rangeDownloads,
                     dimensionColumn: MetricExtractor.columnIndex(downloadsTable, matching: ["territory", "country"]),
                     valueColumn: valueColumn
                 )

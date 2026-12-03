@@ -105,6 +105,17 @@ import Testing
         #expect(totals.previous == 5)
     }
 
+    /// Apple's data stops at yesterday. A flat series must compare as flat,
+    /// not as a day short this week.
+    @Test func periodTotalsEndAtTheLatestDayWithData() {
+        let series = (1...14).map { daysAgo in
+            TrendPoint(date: Fixture.utc(2026, 11, 30 - daysAgo), value: 1)
+        }
+        let totals = MetricExtractor.periodTotals(series, days: 7, now: Fixture.now)
+        #expect(totals.current == 7)
+        #expect(totals.previous == 7)
+    }
+
     @Test func withinFallsBackToEverythingWhenTheWindowIsEmpty() {
         let old = [TrendPoint(date: Fixture.utc(2026, 1, 1), value: 1)]
         #expect(MetricExtractor.within(old, range: .week, now: Fixture.now) == old)

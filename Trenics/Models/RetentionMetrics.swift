@@ -39,13 +39,17 @@ struct RetentionMetrics: Sendable, Equatable {
         var metrics = RetentionMetrics()
 
         if let retention, !retention.isEmpty {
-            metrics.curve = RetentionExtractor.curve(from: retention)
+            let rows = MetricExtractor.rows(
+                retention.rows, dateColumn: MetricExtractor.dateColumn(retention), within: range, now: now
+            )
+            metrics.curve = RetentionExtractor.curve(from: ReportTable(headers: retention.headers, rows: rows))
         }
 
         if let sessionsTable, !sessionsTable.isEmpty {
             let valueColumn = MetricExtractor.columnIndex(sessionsTable, matching: ["sessions", "counts", "count"])
             let dateColumn = MetricExtractor.dateColumn(sessionsTable)
-            metrics.sessions = MetricExtractor.total(sessionsTable.rows, valueColumn: valueColumn)
+            let rangeRows = MetricExtractor.rows(sessionsTable.rows, dateColumn: dateColumn, within: range, now: now)
+            metrics.sessions = MetricExtractor.total(rangeRows, valueColumn: valueColumn)
             let series = MetricExtractor.dailySeries(
                 sessionsTable.rows, dateColumn: dateColumn, valueColumn: valueColumn
             )
@@ -54,7 +58,7 @@ struct RetentionMetrics: Sendable, Equatable {
             metrics.sessionsDelta = .between(current: totals.current, previous: totals.previous)
 
             if let deviceColumn = MetricExtractor.columnIndex(sessionsTable, matching: ["unique devices", "active devices"]) {
-                metrics.activeDevices = MetricExtractor.total(sessionsTable.rows, valueColumn: deviceColumn)
+                metrics.activeDevices = MetricExtractor.total(rangeRows, valueColumn: deviceColumn)
             }
         }
 
@@ -69,8 +73,10 @@ struct RetentionMetrics: Sendable, Equatable {
             let deletionRows = MetricExtractor.rows(
                 installsAndDeletions, where: eventColumn, matchesAny: ["delete", "deletion", "uninstall"]
             )
-            metrics.installs = MetricExtractor.total(installRows, valueColumn: valueColumn)
-            metrics.deletions = MetricExtractor.total(deletionRows, valueColumn: valueColumn)
+            let rangeInstalls = MetricExtractor.rows(installRows, dateColumn: dateColumn, within: range, now: now)
+            let rangeDeletions = MetricExtractor.rows(deletionRows, dateColumn: dateColumn, within: range, now: now)
+            metrics.installs = MetricExtractor.total(rangeInstalls, valueColumn: valueColumn)
+            metrics.deletions = MetricExtractor.total(rangeDeletions, valueColumn: valueColumn)
 
             let series = MetricExtractor.dailySeries(
                 deletionRows, dateColumn: dateColumn, valueColumn: valueColumn
@@ -80,7 +86,7 @@ struct RetentionMetrics: Sendable, Equatable {
             metrics.deletionsDelta = .between(current: totals.current, previous: totals.previous, lowerIsBetter: true)
 
             metrics.deletionsByVersion = MetricExtractor.breakdown(
-                deletionRows,
+                rangeDeletions,
                 dimensionColumn: MetricExtractor.columnIndex(installsAndDeletions, matching: ["app version", "version"]),
                 valueColumn: valueColumn
             )
@@ -89,13 +95,14 @@ struct RetentionMetrics: Sendable, Equatable {
         if let crashesTable, !crashesTable.isEmpty {
             let valueColumn = MetricExtractor.columnIndex(crashesTable, matching: ["crashes", "counts", "count"])
             let dateColumn = MetricExtractor.dateColumn(crashesTable)
-            metrics.crashes = MetricExtractor.total(crashesTable.rows, valueColumn: valueColumn)
+            let rangeCrashes = MetricExtractor.rows(crashesTable.rows, dateColumn: dateColumn, within: range, now: now)
+            metrics.crashes = MetricExtractor.total(rangeCrashes, valueColumn: valueColumn)
             let series = MetricExtractor.dailySeries(
                 crashesTable.rows, dateColumn: dateColumn, valueColumn: valueColumn
             )
             metrics.crashSeries = MetricExtractor.within(series, range: range, now: now)
             metrics.crashesByVersion = MetricExtractor.breakdown(
-                crashesTable.rows,
+                rangeCrashes,
                 dimensionColumn: MetricExtractor.columnIndex(crashesTable, matching: ["app version", "version"]),
                 valueColumn: valueColumn
             )
