@@ -1,0 +1,16 @@
+// Shared signing settings for every build configuration.
+//
+// Each developer signs with their own Apple team, so the team ID lives in
+// Config/Signing.local.xcconfig, which git ignores. Create it once:
+//
+//     echo 'DEVELOPMENT_TEAM = YOUR_TEAM_ID' > Config/Signing.local.xcconfig
+//
+// Find your team ID in Xcode → Settings → Accounts, or at
+// developer.apple.com/account under Membership details.
+//
+// Set the team in that file, not in the target's Signing & Capabilities tab:
+// Xcode writes that choice into project.pbxproj, which is shared.
+
+CODE_SIGN_STYLE = Automatic
+
+#include? "Signing.local.xcconfig"

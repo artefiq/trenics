@@ -1,0 +1,15 @@
+{
+  "data": [
+    {
+      "type": "apps",
+      "id": "1000000003",
+      "attributes": {
+        "name": "Penny Plan",
+        "bundleId": "com.example.pennyplan"
+      }
+    }
+  ],
+  "links": {
+    "self": "https://api.appstoreconnect.apple.com/v1/apps?cursor=Mg&limit=2"
+  }
+}

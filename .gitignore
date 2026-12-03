@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# Xcode per-user state (window layout, breakpoints, scheme order)
+xcuserdata/
+*.xcuserstate
+
+# Build output
+build/
+DerivedData/
+
+# Per-developer signing team (see Config/Signing.xcconfig)
+Config/Signing.local.xcconfig

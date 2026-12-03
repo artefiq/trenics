@@ -1,0 +1,26 @@
+{
+  "data": [
+    {
+      "type": "apps",
+      "id": "1000000001",
+      "attributes": {
+        "name": "Habit Garden",
+        "bundleId": "com.example.habitgarden",
+        "sku": "HG1"
+      }
+    },
+    {
+      "type": "apps",
+      "id": "1000000002",
+      "attributes": {
+        "name": "Lumen Photo",
+        "bundleId": "com.example.lumen",
+        "sku": "LP1"
+      }
+    }
+  ],
+  "links": {
+    "self": "https://api.appstoreconnect.apple.com/v1/apps?limit=2",
+    "next": "https://api.appstoreconnect.apple.com/v1/apps?cursor=Mg&limit=2"
+  }
+}

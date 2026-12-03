@@ -1,0 +1,68 @@
+{
+  "data": [
+    {
+      "type": "analyticsReports",
+      "id": "rep-de",
+      "attributes": {
+        "name": "App Store Discovery and Engagement Standard",
+        "category": "APP_STORE_ENGAGEMENT"
+      }
+    },
+    {
+      "type": "analyticsReports",
+      "id": "rep-ded",
+      "attributes": {
+        "name": "App Store Discovery and Engagement Detailed",
+        "category": "APP_STORE_ENGAGEMENT"
+      }
+    },
+    {
+      "type": "analyticsReports",
+      "id": "rep-dl",
+      "attributes": {
+        "name": "App Downloads Standard",
+        "category": "COMMERCE"
+      }
+    },
+    {
+      "type": "analyticsReports",
+      "id": "rep-dld",
+      "attributes": {
+        "name": "App Downloads Detailed",
+        "category": "COMMERCE"
+      }
+    },
+    {
+      "type": "analyticsReports",
+      "id": "rep-id",
+      "attributes": {
+        "name": "App Store Installation and Deletion Standard",
+        "category": "APP_USAGE"
+      }
+    },
+    {
+      "type": "analyticsReports",
+      "id": "rep-se",
+      "attributes": {
+        "name": "App Sessions Standard",
+        "category": "APP_USAGE"
+      }
+    },
+    {
+      "type": "analyticsReports",
+      "id": "rep-cr",
+      "attributes": {
+        "name": "App Crashes",
+        "category": "APP_USAGE"
+      }
+    },
+    {
+      "type": "analyticsReports",
+      "id": "rep-crx",
+      "attributes": {
+        "name": "App Crashes Expanded",
+        "category": "PERFORMANCE"
+      }
+    }
+  ]
+}
