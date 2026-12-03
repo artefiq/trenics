@@ -78,8 +78,9 @@ This is the only screen that adds or edits accounts in the running app. It calls
 From top to bottom:
 1. "Hello, ⟨account label⟩" with an avatar that opens Profile
 2. Search
-3. *Needs attention*, the app with the highest `attentionScore`
-4. "Your Apps", a card per app with its metrics
+3. Overview, a compact card of totals across the account (apps, average review score, reviews). Tapping it opens the summary and the best- and lowest-rated apps
+4. *Needs attention*, the app with the highest `attentionScore`
+5. "Your Apps", a card per app with its metrics
 
 `DashboardMetricsLoader` loads the metrics app by app, and shows "Loading metrics 3 of 12" while it works. Tapping a card or *Needs attention* goes to `AppRowDestination`.
 
@@ -164,12 +165,13 @@ Things to polish that I noticed here:
 
 ---
 
-## Built but not shown
+## Built but not shown (until step 8)
 
 ### Account Overview card
 
-| | |
-|---|---|
+Back on the dashboard since step 8, in its compact form (see [Dashboard](#dashboard)). Ryan built it on 2026-08-17 (`94f7d11`) and it was unwired two days later in `b972354`. Step 8 restored the loading in `DashboardViewModel`, made `AccountSummaryLoader` use `account.makeClient()` so the demo works, and renamed the card's worst-app row to "Lowest rated" so it can't contradict *Needs attention*.
+
+---|---|
 | Files | [`UIComponents/Dashboard/AccountOverviewCard.swift`](../Trenics/Views/UIComponents/Dashboard/AccountOverviewCard.swift), 221 lines. [`Utilities/Analytics/AccountSummaryLoader.swift`](../Trenics/Utilities/Analytics/AccountSummaryLoader.swift), 137 lines. [`Models/AccountSummaryModel.swift`](../Trenics/Models/AccountSummaryModel.swift) |
 | Author | Ryan, 2026-08-17 (`94f7d11`, "Add an account overview card above the app selector") to 08-25 |
 | History | It was added to the old dashboard on 2026-08-17, then **removed two days later** in `b972354` ("Rebuild the dashboard around the app that needs attention"). Ryan kept polishing the card until 08-25, but nothing displays it |
