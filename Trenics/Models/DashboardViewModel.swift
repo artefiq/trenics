@@ -20,6 +20,14 @@ class DashboardViewModel: ObservableObject {
     private let concurrentMetricLoads = 2
     private var metricsTask: Task<Void, Never>?
 
+    // Account overview
+    @Published private(set) var summary = AccountSummary()
+    @Published private(set) var isLoadingSummary = false
+    @Published private(set) var summaryInsight: InsightSummary?
+    @Published private(set) var isGeneratingSummaryInsight = false
+    @Published private(set) var insightUnavailableMessage: String?
+    private var summaryTask: Task<Void, Never>?
+
     var filteredApps: [AppItemModel] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return apps }
@@ -43,9 +51,13 @@ class DashboardViewModel: ObservableObject {
 
     func loadApps(using store: AccountsStore, forceRefresh: Bool = false) async {
         metricsTask?.cancel()
+        summaryTask?.cancel()
         guard let account = store.selectedAccount else {
             apps = []
             metricsByApp = [:]
+            summary = AccountSummary()
+            summaryInsight = nil
+            isLoadingSummary = false
             oldestMetricsFetchedAt = nil
             appsError = nil
             return
@@ -60,10 +72,13 @@ class DashboardViewModel: ObservableObject {
             metricsByApp = [:]
             oldestMetricsFetchedAt = nil
             startLoadingMetrics(for: fetched, account: account, forceRefresh: forceRefresh)
+            startLoadingSummary(for: fetched, account: account, forceRefresh: forceRefresh)
         } catch {
             appsError = UserFacingError(error)
             apps = []
             metricsByApp = [:]
+            summary = AccountSummary()
+            summaryInsight = nil
             oldestMetricsFetchedAt = nil
         }
     }
@@ -72,6 +87,46 @@ class DashboardViewModel: ObservableObject {
     /// really are new.
     func refresh(using store: AccountsStore) async {
         await loadApps(using: store, forceRefresh: true)
+    }
+
+    /// Reviews only, so it lands well before the metric cards. A refresh keeps
+    /// the old figures on screen until the new ones arrive; switching account
+    /// clears them so one account's totals never sit under another's name.
+    private func startLoadingSummary(for apps: [AppResource], account: APIAccount, forceRefresh: Bool) {
+        if !forceRefresh {
+            summary = AccountSummary()
+            summaryInsight = nil
+        }
+        isLoadingSummary = true
+        summaryTask = Task {
+            let loaded = await AccountSummaryLoader.load(account: account, apps: apps, forceRefresh: forceRefresh)
+            guard !Task.isCancelled else { return }
+            summary = loaded
+            isLoadingSummary = false
+            await generateSummaryInsight(accountLabel: account.label)
+        }
+    }
+
+    private func generateSummaryInsight(accountLabel: String) async {
+        guard summary.hasData else {
+            summaryInsight = nil
+            return
+        }
+        let availability = await InsightGenerator.shared.availability
+        guard availability.isAvailable else {
+            insightUnavailableMessage = availability.message
+            summaryInsight = nil
+            return
+        }
+        insightUnavailableMessage = nil
+        isGeneratingSummaryInsight = true
+        defer { isGeneratingSummaryInsight = false }
+        let insight = await InsightGenerator.shared.summary(
+            instructions: InsightInstructions.accountOverview,
+            facts: summary.factSheet(accountLabel: accountLabel, periodDays: AccountSummaryLoader.periodDays)
+        )
+        guard !Task.isCancelled else { return }
+        summaryInsight = insight
     }
 
     /// Runs in the background so the app list renders immediately; each card

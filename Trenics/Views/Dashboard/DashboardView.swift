@@ -24,6 +24,8 @@ struct DashboardView: View {
 
                         DashboardSearchBar(text: $viewModel.searchText)
 
+                        overviewCard
+
                         attentionSection
 
                         VStack(alignment: .leading, spacing: 4) {
@@ -49,6 +51,19 @@ struct DashboardView: View {
             .refreshable {
                 await viewModel.refresh(using: accountsStore)
             }
+        }
+    }
+
+    @ViewBuilder
+    private var overviewCard: some View {
+        if accountsStore.selectedAccount != nil, viewModel.appsError == nil {
+            AccountOverviewCard(
+                summary: viewModel.summary,
+                insight: viewModel.summaryInsight,
+                isLoading: viewModel.isLoadingSummary || viewModel.isLoadingApps,
+                isGeneratingInsight: viewModel.isGeneratingSummaryInsight,
+                insightUnavailableMessage: viewModel.insightUnavailableMessage
+            )
         }
     }
 
