@@ -10,18 +10,17 @@ import SwiftUI
 @main
 struct TrenicsApp: App {
     @AppStorage("isDarkMode") private var isDarkMode = false
-    @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
     @StateObject private var accountsStore = AccountsStore()
 
     var body: some Scene {
         WindowGroup {
             Group {
-                if hasSeenOnboarding {
-                    DashboardView(accountsStore: accountsStore)
+                // Onboarding until there's something to show: a real account
+                // or the demo. Removing the last one comes back here.
+                if accountsStore.accounts.isEmpty {
+                    OnboardingView(accountsStore: accountsStore)
                 } else {
-                    OnboardingView(accountsStore: accountsStore) {
-                        hasSeenOnboarding = true
-                    }
+                    DashboardView(accountsStore: accountsStore)
                 }
             }
             .preferredColorScheme(isDarkMode ? .dark : .light)

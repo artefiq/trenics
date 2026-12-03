@@ -49,14 +49,22 @@ struct AccountRowView: View {
                             )
                     }
 
-                    Text(
-                        account.issuerId.isEmpty
-                        ? "No Issuer ID"
-                        : "Issuer: \(account.issuerId)"
-                    )
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                    if account.isDemo {
+                        DemoBadge()
+                        Text("Sample data")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    } else {
+                        Text(
+                            account.issuerId.isEmpty
+                            ? "No Issuer ID"
+                            : "Issuer: \(account.issuerId)"
+                        )
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    }
                 }
             }
 

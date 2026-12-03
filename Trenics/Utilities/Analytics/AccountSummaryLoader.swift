@@ -26,7 +26,7 @@ enum AccountSummaryLoader {
     ) async -> AccountSummary {
         guard !apps.isEmpty else { return AccountSummary() }
 
-        let client: any AppStoreConnectAPI = AppStoreConnectClient(account: account)
+        let client = account.makeClient()
 
         var snapshots: [AppRatingSnapshot] = []
         var failedAppNames: [String] = []

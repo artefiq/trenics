@@ -18,22 +18,20 @@ Where a creation date is missing, the file first appeared in a merge commit.
 
 ```mermaid
 flowchart TD
-    App["TrenicsApp"] -->|"hasSeenOnboarding = false"| Onb["Onboarding<br/>OnboardingView"]
-    App -->|"hasSeenOnboarding = true"| Dash["Dashboard<br/>DashboardView"]
+    App["TrenicsApp"] -->|"no accounts"| Onb["Onboarding<br/>OnboardingView"]
+    App -->|"a real account or the demo"| Dash["Dashboard<br/>DashboardView"]
     Onb --> Cred["Connect key<br/>CredentialsView"]
+    Onb -->|"Try with sample data"| Dash
     Cred --> Guide["Key guide sheet<br/>PrivateKeyGuideSheet"]
-    Cred -->|"Save or Back"| Dash
+    Cred -->|"Save"| Dash
+    Cred -->|"Back"| Onb
     Dash -->|"avatar"| Prof["Profile<br/>ProfileView"]
     Prof -->|"Add / edit account"| Cred
     Dash -->|"app card or Needs attention"| Dest["AppRowDestination"]
-    Dest -->|"real app"| Hub["App hub<br/>AnalyticsRootView"]
-    Dest -.->|"sample app, never happens with real data"| Mock["AppMetricsView (mock)"]
+    Dest --> Hub["App hub<br/>AnalyticsRootView"]
     Hub --> Imp["Impressions"]
     Hub --> Ret["Retention"]
     Hub --> Rev["Reviews"]
-
-    classDef dead stroke-dasharray: 4 4,color:#888
-    class Mock dead
 ```
 
 Seven screens are not in this graph, because nothing navigates to them. They're covered in [Screens nothing can reach](#screens-nothing-can-reach).
@@ -46,11 +44,11 @@ Seven screens are not in this graph, because nothing navigates to them. They're 
 
 | | |
 |---|---|
-| File | [`Views/Onboarding/OnboardingView.swift`](../Trenics/Views/Onboarding/OnboardingView.swift), 217 lines |
+| File | [`Views/Onboarding/OnboardingView.swift`](../Trenics/Views/Onboarding/OnboardingView.swift), 218 lines |
 | Author | Ryan, 2026-08-24, in one commit |
-| How you get here | It's the first launch, or `hasSeenOnboarding` is false |
+| How you get here | There are no accounts: the first launch, after leaving the demo, or after deleting the last account |
 
-Three pages with a NEXT button: "All your app numbers in one place", then "Explained in plain language", then "You're ready". After that, CONTINUE pushes the credentials form. When that form closes, by Save **or by Back**, `onFinished()` sets `hasSeenOnboarding`. This is finding 9: a user who backs out lands on an empty dashboard. Step 7 fixes it.
+Three pages with a NEXT button: "All your app numbers in one place", then "Explained in plain language", then "You're ready". The last page offers CONNECT API KEY, which pushes the credentials form, and "Try with sample data", which starts [demo mode](#demo-mode). There is no "seen onboarding" flag: `TrenicsApp` shows the dashboard whenever `AccountsStore` holds an account, so backing out of the form lands back here (this was finding 9).
 
 <img src="code-tour/onboarding-1.png" width="260"> <img src="code-tour/onboarding-3.png" width="260">
 
@@ -75,19 +73,20 @@ This is the only screen that adds or edits accounts in the running app. It calls
 | File | [`Views/Dashboard/DashboardView.swift`](../Trenics/Views/Dashboard/DashboardView.swift), 275 lines. It contains `DashboardViewModel`, `DashboardEmptyState` and `ErrorStateView` |
 | Authors | Taufiq created it on 2026-08-12. Ryan rebuilt it around *Needs attention* on 2026-08-19 (`b972354`) and made most of the later edits |
 | Components | `HeaderView`, `DashboardSearchBar`, `NeedsAttentionCard`, `AppMetricCard`, `AppIconView` (all in `UIComponents/Dashboard/`) |
-| How you get here | It's the app's root once onboarding is done |
+| How you get here | It's the app's root while there is at least one account, real or demo |
 
 From top to bottom:
 1. "Hello, ⟨account label⟩" with an avatar that opens Profile
 2. Search
-3. *Needs attention*, the app with the highest `attentionScore`
-4. "Your Apps", a card per app with its metrics
+3. Overview, a compact card of totals across the account (apps, average review score, reviews). Tapping it opens the summary and the best- and lowest-rated apps
+4. *Needs attention*, the app with the highest `attentionScore`
+5. "Your Apps", a card per app with its metrics
 
 `DashboardMetricsLoader` loads the metrics app by app, and shows "Loading metrics 3 of 12" while it works. Tapping a card or *Needs attention* goes to `AppRowDestination`.
 
 <img src="code-tour/dashboard-empty.png" width="260">
 
-*This is the empty state, because this simulator has no account.* With an account, the screen needs real App Store Connect data, so a filled-in screenshot waits for demo mode (step 7).
+*This is the empty state from before step 7.* An account with no apps still shows it; to see a filled-in dashboard without a key, use "Try with sample data".
 
 Things to polish that I noticed here:
 - With no account, the header reads **"Hello, No Account"** and the avatar is "?".
@@ -102,9 +101,9 @@ Things to polish that I noticed here:
 | Components | `AppDetailHeader`, `MetricNavCard` (in `UIComponents/AppAnalytics/`) |
 | How you get here | Dashboard → an app card |
 
-`AppRowDestination` makes the decision. A real app, which has an `AppResource`, opens `AnalyticsRootView`. An app with no `AppResource` (only a sample or preview) falls back to the mock `AppMetricsView`. The hub itself shows the app header and three cards, one each for Impressions, Retention and Reviews. Each page gets its own `AnalyticsSession`, which shares a single report "handshake" with Apple.
+`AppRowDestination` always opens `AnalyticsRootView`; every app now carries an `AppResource`. The hub itself shows the app header and three cards, one each for Impressions, Retention and Reviews. Each page gets its own `AnalyticsSession`, which shares a single report "handshake" with Apple.
 
-No screenshot: this screen needs real data, so it waits for demo mode.
+No screenshot yet. Demo mode now fills this screen without a key.
 
 ### Impressions, Retention and Reviews
 
@@ -122,7 +121,23 @@ No screenshot: this screen needs real data, so it waits for demo mode.
 
 Each file holds the page view, its page model (`…PageModel`, `…Metrics`) and its private chart views together. Step 6 splits them up. The Reviews page also fetches developer replies through `fetchReviewResponse` on the shared client.
 
-No screenshots: these pages need real data, so they wait for demo mode.
+No screenshots yet. Demo mode now fills these pages without a key.
+
+### Demo mode
+
+| | |
+|---|---|
+| Files | [`Utilities/Demo/DemoStory.swift`](../Trenics/Utilities/Demo/DemoStory.swift), [`DemoReviews.swift`](../Trenics/Utilities/Demo/DemoReviews.swift), [`DemoClient.swift`](../Trenics/Utilities/Demo/DemoClient.swift), [`UIComponents/DemoBadge.swift`](../Trenics/Views/UIComponents/DemoBadge.swift) |
+| How you get here | Onboarding → "Try with sample data" |
+| How you leave | Profile → "Leave Demo", or deleting the demo row |
+
+`DemoClient` implements `AppStoreConnectAPI`, so the real pipeline (reports, gzip, TSV parsing, cache) runs unchanged on made-up data. `DemoStory` generates 90 days ending yesterday for three apps, seeded so every launch shows the same numbers:
+
+- **Habit Garden** grows steadily.
+- **Lumen Photo** loses about a third of its impressions after version 4.1, eight days ago, so *Needs attention* picks it.
+- **Pocket Ledger** shipped a sync crash in 3.2: crashes and deletions climb and recent reviews are 1–2★, several in Spanish, German, Indonesian and Japanese.
+
+The demo is an `APIAccount` with a fixed id (`APIAccount.demo`). It is read-only, never written to the saved account list (a `demoActive` flag restores it on launch), and wears a "Demo" badge on the dashboard header, the app hub and its Profile row.
 
 ### Profile
 
@@ -150,12 +165,13 @@ Things to polish that I noticed here:
 
 ---
 
-## Built but not shown
+## Built but not shown (until step 8)
 
 ### Account Overview card
 
-| | |
-|---|---|
+Back on the dashboard since step 8, in its compact form (see [Dashboard](#dashboard)). Ryan built it on 2026-08-17 (`94f7d11`) and it was unwired two days later in `b972354`. Step 8 restored the loading in `DashboardViewModel`, made `AccountSummaryLoader` use `account.makeClient()` so the demo works, and renamed the card's worst-app row to "Lowest rated" so it can't contradict *Needs attention*.
+
+---|---|
 | Files | [`UIComponents/Dashboard/AccountOverviewCard.swift`](../Trenics/Views/UIComponents/Dashboard/AccountOverviewCard.swift), 221 lines. [`Utilities/Analytics/AccountSummaryLoader.swift`](../Trenics/Utilities/Analytics/AccountSummaryLoader.swift), 137 lines. [`Models/AccountSummaryModel.swift`](../Trenics/Models/AccountSummaryModel.swift) |
 | Author | Ryan, 2026-08-17 (`94f7d11`, "Add an account overview card above the app selector") to 08-25 |
 | History | It was added to the old dashboard on 2026-08-17, then **removed two days later** in `b972354` ("Rebuild the dashboard around the app that needs attention"). Ryan kept polishing the card until 08-25, but nothing displays it |
@@ -208,7 +224,7 @@ It's a plain system `List` of accounts with swipe-to-delete and a "+" button, pl
 |---|---|---|---|
 | First apps list | `AppStats/AppsListView.swift` (80), `AppStats/AppDetailView.swift` (13) | Ryan, 08-11 to 08-21 | The first test UI: an account picker, a Refresh button, and a plain list of apps. `AppDetailView` only forwards to `AnalyticsRootView` |
 | Old dashboard | `Dashboard/DashboardScrollable.swift` (339), `UIComponents/DownloadTrendChart.swift` (99) | Ryan and Taufiq, 08-11 to 08-13 | The first dashboard design: "Hello, Onlivit", a Quick Summary chart, and a carousel of fishing-themed sample apps (Reel Planner, Bait Buddy…). All of its data is hard-coded |
-| Mock app detail | `Dashboard/Detail/AppMetricsView.swift` (107), `MetricDetailView.swift` (156), `Models/AppMetricDetailModel.swift` (`MetricDataStore`), `UIComponents/Detail/*` (7 files) | Taufiq and Hans, 08-12 to 08-13 | Rating, Downloads and Rankings charts with 4W/8W/12W ranges and a Review tab, all generated fake numbers. The current rating doesn't even match its own chart (4.4 vs a line around 2–3). Step 7 replaces it with demo mode |
+| Mock app detail | `Dashboard/Detail/AppMetricsView.swift` (107), `MetricDetailView.swift` (156), `Models/AppMetricDetailModel.swift` (`MetricDataStore`), `UIComponents/Detail/*` (7 files) | Taufiq and Hans, 08-12 to 08-13 | Rating, Downloads and Rankings charts with 4W/8W/12W ranges and a Review tab, all generated fake numbers. The current rating doesn't even match its own chart (4.4 vs a line around 2–3). Deleted in step 7, replaced by demo mode |
 | Old dropdowns | `UIComponents/Dashboard/AppDropdownView.swift`, `CustomDropdownPopupView.swift` | Taufiq, 08-12 | The app picker from the first dashboard |
 | Unused cards | `UIComponents/Dashboard/MetricCardView.swift`, `SectionHeaderView.swift`, `Models/DashboardModel.swift` (`MetricModel` only) | Taufiq, 08-12 | Pieces of the first dashboard |
 

@@ -1,38 +1,49 @@
 import SwiftUI
 
-/// Account-wide overview, shown above the app selector so the scope reads
-/// top-down: this card covers every app, everything below it is scoped by the
-/// pill underneath.
+/// Account-wide overview at the top of the dashboard. It starts as one row of
+/// totals so *Needs attention* stays on the first screen, and opens on tap to
+/// the summary and the best- and lowest-rated apps.
 struct AccountOverviewCard: View {
     let summary: AccountSummary
     let insight: InsightSummary?
     let isLoading: Bool
     let isGeneratingInsight: Bool
     let insightUnavailableMessage: String?
-    let hasAccount: Bool
+
+    @State private var isExpanded = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: isExpanded ? 16 : 12) {
             header
 
-            if !hasAccount {
-                message("Add an account from your profile to see an overview of your apps.")
-            } else if isLoading && !summary.hasData {
-                DataLoadingView(symbol: "chart.pie.fill", text: "Gathering your numbers…", size: 60)
+            if isLoading && !summary.hasData {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    message("Gathering your numbers…")
+                }
             } else if !summary.hasData {
                 message("No reviews yet across your apps, so there's nothing to summarise.")
             } else {
                 statRow
-                Divider()
-                narrative
-                if summary.bestApp != nil || summary.worstApp != nil {
-                    standouts
+                if isExpanded {
+                    Divider()
+                    narrative
+                    if summary.bestApp != nil || summary.worstApp != nil {
+                        standouts
+                    }
+                    footnote
                 }
-                footnote
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(20)
+        .padding(16)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            guard summary.hasData else { return }
+            withAnimation(.snappy) { isExpanded.toggle() }
+        }
+        .accessibilityAddTraits(summary.hasData ? .isButton : [])
+        .accessibilityHint(summary.hasData ? (isExpanded ? "Collapses the overview" : "Shows the summary and standout apps") : "")
         .background(Color.cardBG)
         .clipShape(RoundedRectangle(cornerRadius: 24))
         .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 3)
@@ -43,13 +54,19 @@ struct AccountOverviewCard: View {
     private var header: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text("Overview")
-                .font(.title2)
+                .font(.headline)
                 .fontWeight(.bold)
             Spacer()
             if isLoading && summary.hasData {
                 ProgressView().controlSize(.small)
-            } else if let fetchedAt = summary.fetchedAt {
+            } else if let fetchedAt = summary.fetchedAt, isExpanded {
                 LastUpdatedLabel(date: fetchedAt)
+            }
+            if summary.hasData {
+                Image(systemName: "chevron.down")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .rotationEffect(.degrees(isExpanded ? 180 : 0))
             }
         }
     }
@@ -77,7 +94,7 @@ struct AccountOverviewCard: View {
     private func stat(value: String, label: String, accent: Color? = nil) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(value)
-                .font(.system(size: 28, weight: .bold, design: .rounded))
+                .font(.system(size: 22, weight: .bold, design: .rounded))
                 .foregroundColor(accent ?? .primary)
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
@@ -152,7 +169,9 @@ struct AccountOverviewCard: View {
                 standoutRow(
                     icon: "arrow.down.right",
                     tint: .orange,
-                    label: "Needs attention",
+                    // Not "Needs attention": that card ranks on all three
+                    // metrics and can name a different app.
+                    label: "Lowest rated",
                     snapshot: worst
                 )
             }
