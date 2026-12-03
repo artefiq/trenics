@@ -47,7 +47,7 @@ final class AnalyticsSession: ObservableObject {
     func makeClient() throws -> any AppStoreConnectAPI {
         guard account.isUsable else { throw AnalyticsError.credentialsIncomplete }
         if let client { return client }
-        let created = AppStoreConnectClient(account: account)
+        let created = account.makeClient()
         client = created
         return created
     }

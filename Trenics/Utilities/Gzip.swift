@@ -42,7 +42,11 @@ nonisolated enum Gzip {
         guard offset < data.count - 8 else { throw GzipError.invalidHeader }
         let deflateData = data.subdata(in: offset..<(data.count - 8))
 
-        var bufferSize = max(deflateData.count * 4, 65536)
+        // The trailer's last four bytes hold the uncompressed size (mod 2^32).
+        // One byte of headroom tells a complete result from a full buffer.
+        let trailer = bytes[(bytes.count - 4)...]
+        let statedSize = trailer.reversed().reduce(0) { ($0 << 8) | Int($1) }
+        var bufferSize = max(statedSize + 1, deflateData.count * 4, 65536)
         let maxBufferSize = 1_000_000_000
 
         while bufferSize <= maxBufferSize {
@@ -55,11 +59,51 @@ nonisolated enum Gzip {
                     nil, COMPRESSION_ZLIB
                 )
             }
-            if decodedSize > 0 {
+            // compression_decode_buffer stops quietly when the buffer is full,
+            // so a full buffer means "try a bigger one", not success.
+            if decodedSize > 0 && decodedSize < bufferSize {
                 return Data(destinationBuffer[0..<decodedSize])
             }
             bufferSize *= 4
         }
         throw GzipError.decompressionFailed
+    }
+}
+
+// MARK: - Compression
+
+nonisolated extension Gzip {
+    /// Wraps raw deflate output in a minimal gzip header and trailer. Used by
+    /// demo mode, which serves its reports the same way Apple does.
+    static func compress(_ data: Data) -> Data {
+        let capacity = max(data.count + 1024, 64)
+        var buffer = [UInt8](repeating: 0, count: capacity)
+        let size = data.withUnsafeBytes { (source: UnsafeRawBufferPointer) -> Int in
+            guard let base = source.bindMemory(to: UInt8.self).baseAddress else { return 0 }
+            return compression_encode_buffer(&buffer, capacity, base, data.count, nil, COMPRESSION_ZLIB)
+        }
+        var out = Data([0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff])
+        out.append(contentsOf: buffer[0..<size])
+        out.append(contentsOf: littleEndian(crc32(data)))
+        out.append(contentsOf: littleEndian(UInt32(truncatingIfNeeded: data.count)))
+        return out
+    }
+
+    private static func littleEndian(_ value: UInt32) -> [UInt8] {
+        (0..<4).map { UInt8(truncatingIfNeeded: value >> (8 * $0)) }
+    }
+
+    private static let crcTable: [UInt32] = (0..<256).map { index in
+        var c = UInt32(index)
+        for _ in 0..<8 { c = c & 1 != 0 ? 0xEDB8_8320 ^ (c >> 1) : c >> 1 }
+        return c
+    }
+
+    static func crc32(_ data: Data) -> UInt32 {
+        var crc: UInt32 = 0xFFFF_FFFF
+        for byte in data {
+            crc = crcTable[Int((crc ^ UInt32(byte)) & 0xFF)] ^ (crc >> 8)
+        }
+        return crc ^ 0xFFFF_FFFF
     }
 }

@@ -5,23 +5,20 @@
 
 import SwiftUI
 
-/// Shown once, on first launch, before the app has any account to work with.
+/// Shown whenever the app has no account to work with: on first launch, and
+/// again after the last account is removed.
 ///
-/// The last page leads into the credentials form rather than the dashboard,
-/// because a dashboard with no connected account has nothing to show.
+/// The last page offers two ways in: connecting a real API key, or trying the
+/// app on sample data. Either one adds an account, and the app then swaps this
+/// screen for the dashboard. Backing out of the key form returns here.
 struct OnboardingView: View {
     @ObservedObject var accountsStore: AccountsStore
-    /// Called when the user is done here, whether they added an account or
-    /// backed out of the form.
-    let onFinished: () -> Void
 
     @State private var page = 0
     @State private var isShowingCredentials = false
-    /// Set once the form has been opened, so backing out of it finishes
-    /// onboarding instead of stranding the user on the last page.
-    @State private var hasOpenedCredentials = false
 
     private let pages = OnboardingPage.all
+    private var isLastPage: Bool { page == pages.count - 1 }
 
     var body: some View {
         NavigationStack {
@@ -41,20 +38,25 @@ struct OnboardingView: View {
                     .padding(.horizontal, 32)
                     .padding(.top, 8)
 
+                    // Always laid out, so the button and dots don't jump when
+                    // the last page appears.
+                    Button("Try with sample data") {
+                        accountsStore.startDemo()
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color("primaryPurple"))
+                    .padding(.top, 14)
+                    .opacity(isLastPage ? 1 : 0)
+                    .disabled(!isLastPage)
+                    .accessibilityHidden(!isLastPage)
+
                     PageDots(count: pages.count, current: page)
-                        .padding(.top, 24)
+                        .padding(.top, 18)
                         .padding(.bottom, 24)
                 }
             }
             .navigationDestination(isPresented: $isShowingCredentials) {
                 CredentialsView(accountsStore: accountsStore)
-            }
-        }
-        // Covers both ways out of the form: saving dismisses it, and so does
-        // the back button.
-        .onChange(of: isShowingCredentials) { _, isShowing in
-            if !isShowing && hasOpenedCredentials {
-                onFinished()
             }
         }
     }
@@ -63,7 +65,6 @@ struct OnboardingView: View {
         if page < pages.count - 1 {
             withAnimation(.easeInOut(duration: 0.3)) { page += 1 }
         } else {
-            hasOpenedCredentials = true
             isShowingCredentials = true
         }
     }
@@ -107,7 +108,7 @@ struct OnboardingPage: Identifiable, Equatable {
             title: "You’re",
             highlight: "all set!",
             subtitle: "Let’s turn your data into growth.",
-            buttonTitle: "CONTINUE",
+            buttonTitle: "CONNECT API KEY",
             highlightTrails: false
         )
     ]

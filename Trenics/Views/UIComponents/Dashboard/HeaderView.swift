@@ -18,9 +18,14 @@ struct HeaderView: View {
 
     var body: some View {
         HStack(spacing: 16) {
-            Text(title)
-                .font(.largeTitle)
-                .fontWeight(.bold)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title)
+                    .font(.largeTitle)
+                    .fontWeight(.bold)
+                if accountsStore.selectedAccount?.isDemo == true {
+                    DemoBadge()
+                }
+            }
             
             Spacer()
             
