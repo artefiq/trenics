@@ -174,7 +174,7 @@ final class ReviewsPageModel: ObservableObject {
         loadingResponses.insert(id)
         defer { loadingResponses.remove(id) }
         do {
-            let response = try await session.makeAnalyticsClient().fetchReviewResponse(reviewId: id)
+            let response = try await session.makeClient().fetchReviewResponse(reviewId: id)
             responses[id] = .some(response?.attributes.responseBody)
         } catch {
             // A failed lookup just leaves the card showing "Not answered".

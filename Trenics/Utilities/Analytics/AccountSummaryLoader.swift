@@ -26,11 +26,7 @@ enum AccountSummaryLoader {
     ) async -> AccountSummary {
         guard !apps.isEmpty else { return AccountSummary() }
 
-        let client = AppStoreConnectClient(
-            issuerId: account.issuerId,
-            keyId: account.keyId,
-            privateKeyPEM: account.privateKeyPEM
-        )
+        let client: any AppStoreConnectAPI = AppStoreConnectClient(account: account)
 
         var snapshots: [AppRatingSnapshot] = []
         var failedAppNames: [String] = []
@@ -78,7 +74,7 @@ enum AccountSummaryLoader {
     /// there would silently truncate what the Reviews tab shows.
     private static func snapshot(
         for app: AppResource,
-        client: AppStoreConnectClient,
+        client: any AppStoreConnectAPI,
         forceRefresh: Bool,
         cache: AnalyticsCacheStore
     ) async -> (AppRatingSnapshot?, String, Date?) {

@@ -43,11 +43,7 @@ final class AppIconStore: ObservableObject {
             return
         }
 
-        let client = AppStoreConnectClient(
-            issuerId: account.issuerId,
-            keyId: account.keyId,
-            privateKeyPEM: account.privateKeyPEM
-        )
+        let client: any AppStoreConnectAPI = AppStoreConnectClient(account: account)
         do {
             let asset = try await client.fetchAppIcon(appId: appId)
             let resolved = asset?.url(size: pixelSize)
