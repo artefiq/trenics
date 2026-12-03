@@ -17,9 +17,9 @@ struct DiscoveryMetrics: Sendable, Equatable {
     var pageConversionRate: Double { pageViews > 0 ? downloads / pageViews : 0 }
 
     var funnel: [FunnelStage] {
-        var stages: [FunnelStage] = [FunnelStage(label: "Impressions", value: impressions)]
-        if pageViews > 0 { stages.append(FunnelStage(label: "Product Page Views", value: pageViews)) }
-        stages.append(FunnelStage(label: "Downloads", value: downloads))
+        var stages: [FunnelStage] = [FunnelStage(label: String(localized: "Impressions"), value: impressions)]
+        if pageViews > 0 { stages.append(FunnelStage(label: String(localized: "Product Page Views"), value: pageViews)) }
+        stages.append(FunnelStage(label: String(localized: "Downloads"), value: downloads))
         return stages
     }
 

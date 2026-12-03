@@ -1,15 +1,17 @@
 import SwiftUI
 
 struct StatCard: View {
-    let title: String
+    let title: LocalizedStringResource
     let value: String
     var delta: MetricDelta?
-    var caption: String?
+    var caption: LocalizedStringResource?
     /// Sized so a third card always peeks past the edge. At the previous 150
     /// the card came to 178pt with its padding, which meant exactly two filled
     /// the screen and the next sat entirely out of sight — nothing on screen
     /// suggested there was more to scroll to.
     var width: CGFloat? = 130
+    /// Grows the card with the text inside it, so larger sizes don't truncate.
+    @ScaledMetric(relativeTo: .title) private var widthScale: CGFloat = 1
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -19,7 +21,7 @@ struct StatCard: View {
                 .lineLimit(1)
 
             Text(value)
-                .font(.system(size: 26, weight: .bold, design: .rounded))
+                .scaledSystemFont(size: 26, relativeTo: .title, weight: .bold, design: .rounded)
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
             
@@ -47,12 +49,22 @@ struct StatCard: View {
                     .lineLimit(1)
             }
         }
-        .frame(width: width, alignment: .leading)
+        .frame(width: width.map { $0 * widthScale }, alignment: .leading)
         .frame(maxWidth: width == nil ? .infinity : nil, alignment: .leading)
         .padding(14)
         .background(Color.cardBG)
         .clipShape(RoundedRectangle(cornerRadius: 14))
         .shadow(color: .black.opacity(0.05), radius: 4, y: 2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue(spokenValue)
+    }
+
+    private var spokenValue: String {
+        var parts = [value]
+        parts.append(delta?.spokenDescription ?? String(localized: "no change"))
+        if let caption { parts.append(String(localized: caption)) }
+        return parts.joined(separator: ", ")
     }
 }
 

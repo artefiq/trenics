@@ -11,6 +11,8 @@ struct AppMetricCard: View {
     let isLoading: Bool
     var account: APIAccount?
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         VStack(spacing: 14) {
             HStack(spacing: 14) {
@@ -21,11 +23,12 @@ struct AppMetricCard: View {
                 )
                 Text(app.name)
                     .font(.headline)
-                    .lineLimit(1)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.right")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
             }
 
             Divider()
@@ -42,7 +45,12 @@ struct AppMetricCard: View {
                     Spacer(minLength: 0)
                 }
             } else {
-                HStack(alignment: .top, spacing: 12) {
+                // Three columns can't fit side by side at the accessibility
+                // text sizes, so they stack instead of truncating.
+                let layout = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                    : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+                layout {
                     MetricColumn(
                         value: metrics?.impressions.map { $0.compactFormatted },
                         delta: metrics?.impressionsDelta.map { DeltaLabel.percent($0) },
@@ -68,6 +76,28 @@ struct AppMetricCard: View {
         .background(Color.cardBG)
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .shadow(color: .black.opacity(0.06), radius: 6, y: 3)
+        // One stop per app for VoiceOver: the name, then its three figures.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(app.name)
+        .accessibilityValue(spokenFigures)
+    }
+
+    private var spokenFigures: String {
+        if let message = metrics?.errorMessage { return message }
+        if isLoading && metrics == nil { return String(localized: "Loading figures") }
+        func part(_ name: String, _ value: String?, _ delta: DeltaLabel?) -> String {
+            guard let value else { return String(localized: "\(name) not available") }
+            guard let delta else { return "\(name) \(value)" }
+            return "\(name) \(value), \(delta.spoken)"
+        }
+        return [
+            part(String(localized: "Impressions"), metrics?.impressions.map { $0.compactFormatted },
+                 metrics?.impressionsDelta.map { DeltaLabel.percent($0) }),
+            part(String(localized: "Retention"), metrics?.retention.map { String(format: "%.0f%%", $0 * 100) },
+                 metrics?.retentionDeltaPoints.map { DeltaLabel.points($0) }),
+            part(String(localized: "Reviews"), metrics?.reviewAverage.map { String(format: "%.1f", $0) },
+                 metrics?.reviewDelta.map { DeltaLabel.stars($0) })
+        ].joined(separator: "; ")
     }
 }
 
@@ -75,25 +105,33 @@ struct AppMetricCard: View {
 /// to know that falling deletions are good and falling reviews are not.
 struct DeltaLabel: Equatable {
     let text: String
+    /// The same change in words, for VoiceOver.
+    let spoken: String
     let isPositive: Bool
 
     static func percent(_ change: Double) -> DeltaLabel {
-        DeltaLabel(
+        let amount = String(format: "%.0f", abs(change) * 100)
+        return DeltaLabel(
             text: String(format: "%@%.0f%%", change >= 0 ? "+" : "−", abs(change) * 100),
+            spoken: change >= 0 ? String(localized: "up \(amount) percent") : String(localized: "down \(amount) percent"),
             isPositive: change >= 0
         )
     }
 
     static func points(_ change: Double) -> DeltaLabel {
-        DeltaLabel(
+        let amount = String(format: "%.0f", abs(change))
+        return DeltaLabel(
             text: String(format: "%@%.0fpt", change >= 0 ? "+" : "−", abs(change)),
+            spoken: change >= 0 ? String(localized: "up \(amount) points") : String(localized: "down \(amount) points"),
             isPositive: change >= 0
         )
     }
 
     static func stars(_ change: Double) -> DeltaLabel {
-        DeltaLabel(
+        let amount = String(format: "%.1f", abs(change))
+        return DeltaLabel(
             text: String(format: "%@%.1f", change >= 0 ? "+" : "−", abs(change)),
+            spoken: change >= 0 ? String(localized: "up \(amount) stars") : String(localized: "down \(amount) stars"),
             isPositive: change >= 0
         )
     }
@@ -102,7 +140,7 @@ struct DeltaLabel: Equatable {
 private struct MetricColumn: View {
     let value: String?
     let delta: DeltaLabel?
-    let label: String
+    let label: LocalizedStringResource
     let isLoading: Bool
 
     var body: some View {
@@ -110,7 +148,7 @@ private struct MetricColumn: View {
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 if let value {
                     Text(value)
-                        .font(.system(size: 19, weight: .bold, design: .rounded))
+                        .scaledSystemFont(size: 19, relativeTo: .title3, weight: .bold, design: .rounded)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 } else if isLoading {
@@ -120,7 +158,7 @@ private struct MetricColumn: View {
                 } else {
                     // A dash, not a zero — zero is a real value for these.
                     Text("—")
-                        .font(.system(size: 19, weight: .bold, design: .rounded))
+                        .scaledSystemFont(size: 19, relativeTo: .title3, weight: .bold, design: .rounded)
                         .foregroundStyle(.secondary)
                 }
 

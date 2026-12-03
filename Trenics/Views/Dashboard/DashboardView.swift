@@ -17,7 +17,8 @@ struct DashboardView: View {
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 20) {
                         HeaderView(
-                            title: accountsStore.selectedAccount.map { "Hello, \($0.label)" } ?? "Welcome",
+                            title: accountsStore.selectedAccount.map { String(localized: "Hello, \($0.label)") }
+                                ?? String(localized: "Welcome"),
                             initials: String(accountsStore.selectedAccount?.label.prefix(2) ?? "?"),
                             accountsStore: accountsStore
                         )
@@ -33,7 +34,7 @@ struct DashboardView: View {
                                 .font(.title2.bold())
                             if !viewModel.apps.isEmpty {
                                 Text(viewModel.isLoadingMetrics
-                                     ? "Loading metrics \(viewModel.loadedMetricsCount) of \(viewModel.apps.count)"
+                                     ? String(localized: "Loading metrics \(viewModel.loadedMetricsCount) of \(viewModel.apps.count)")
                                      : updatedText)
                                     .font(.subheadline)
                                     .foregroundColor(.secondary)
@@ -69,10 +70,11 @@ struct DashboardView: View {
 
     private var updatedText: String {
         guard let fetchedAt = viewModel.oldestMetricsFetchedAt else { return "" }
-        if Date().timeIntervalSince(fetchedAt) < 60 { return "Updated just now" }
+        if Date().timeIntervalSince(fetchedAt) < 60 { return String(localized: "Updated just now") }
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .full
-        return "Updated \(formatter.localizedString(for: fetchedAt, relativeTo: Date()))"
+        let relative = formatter.localizedString(for: fetchedAt, relativeTo: Date())
+        return String(localized: "Updated \(relative)")
     }
 
     // MARK: Sections
@@ -159,8 +161,8 @@ struct DashboardView: View {
 
 struct DashboardEmptyState: View {
     let systemImage: String
-    let title: String
-    let message: String
+    let title: LocalizedStringResource
+    let message: LocalizedStringResource
 
     var body: some View {
         VStack(spacing: 8) {

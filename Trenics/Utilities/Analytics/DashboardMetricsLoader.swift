@@ -82,7 +82,7 @@ enum DashboardMetricsLoader {
         // Only surface an error when nothing at all came back; a partial card is
         // more useful than an error message.
         if !metrics.hasAnyValue {
-            metrics.errorMessage = failures.first.map(UserFacingError.message(for:)) ?? "No data available for this app yet."
+            metrics.errorMessage = failures.first.map(UserFacingError.message(for:)) ?? String(localized: "No data available for this app yet.")
             if failures.contains(where: UserFacingError.isConnectionProblem) {
                 // Offline, rate limited or a rejected key: not worth keeping for
                 // the rest of the day, so the next load asks Apple again.

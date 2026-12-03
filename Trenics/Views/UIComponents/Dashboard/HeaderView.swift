@@ -22,6 +22,7 @@ struct HeaderView: View {
                 Text(title)
                     .font(.largeTitle)
                     .fontWeight(.bold)
+                    .accessibilityAddTraits(.isHeader)
                 if accountsStore.selectedAccount?.isDemo == true {
                     DemoBadge()
                 }
@@ -35,6 +36,8 @@ struct HeaderView: View {
                 Text(initials)
                     .textCase(.uppercase)
                     .font(.title2)
+                    // Two letters in a fixed circle: past this size they'd be cut off.
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
                     .fontWeight(.bold)
                     .foregroundColor(.white)
                     .frame(width: 48, height: 48)
@@ -42,6 +45,12 @@ struct HeaderView: View {
                     .clipShape(Circle())
             }
             .buttonStyle(PlainButtonStyle())
+            // The initials alone would be read letter by letter.
+            .accessibilityLabel("Profile")
+            .accessibilityHint("Switch accounts and change settings")
+            .accessibilityShowsLargeContentViewer {
+                Label("Profile", systemImage: "person.crop.circle")
+            }
         }
     }
 }

@@ -29,6 +29,11 @@ struct TranslateButton: View {
         .buttonStyle(.plain)
         .disabled(isTranslating)
         .accessibilityLabel(isShowingTranslation ? "Show original language" : "Translate to English")
+        // A fixed circle; press and hold shows it large instead.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .accessibilityShowsLargeContentViewer {
+            Label(isShowingTranslation ? "Show original language" : "Translate to English", systemImage: "translate")
+        }
     }
 }
 

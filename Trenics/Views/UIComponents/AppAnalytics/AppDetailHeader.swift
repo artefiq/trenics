@@ -5,14 +5,22 @@ struct AppDetailHeader: View {
     let app: AppResource
     let account: APIAccount?
     let lastUpdated: Date?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack(spacing: 14) {
+        // Icon beside the name normally; above it at the accessibility sizes,
+        // where the name would otherwise wrap a word per line.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(spacing: 14))
+        layout {
             AppIconView(appId: app.id, account: account, size: 56)
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(app.attributes.name)
                     .font(.title2.bold())
+                    .accessibilityAddTraits(.isHeader)
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
                 if account?.isDemo == true {
@@ -31,11 +39,13 @@ struct AppDetailHeader: View {
     }
 
     private static func freshness(_ date: Date?) -> String {
-        guard let date else { return "Not loaded yet" }
-        if Date().timeIntervalSince(date) < 120 { return "Updated just now" }
+        guard let date else { return String(localized: "Not loaded yet") }
+        if Date().timeIntervalSince(date) < 120 { return String(localized: "Updated just now") }
         if Calendar.current.isDateInToday(date) {
-            return "Updated today at " + date.formatted(date: .omitted, time: .shortened)
+            let time = date.formatted(date: .omitted, time: .shortened)
+            return String(localized: "Updated today at \(time)")
         }
-        return "Updated " + date.formatted(.relative(presentation: .named))
+        let relative = date.formatted(.relative(presentation: .named))
+        return String(localized: "Updated \(relative)")
     }
 }

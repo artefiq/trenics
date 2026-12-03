@@ -1,16 +1,16 @@
 import SwiftUI
 
 struct AnalyticsSection<Content: View, Accessory: View>: View {
-    let title: String
-    var subtitle: String?
+    let title: LocalizedStringResource
+    var subtitle: LocalizedStringResource?
     var showsDivider: Bool = true
     @ViewBuilder var content: Content
     /// Sits at the trailing edge of the header, level with the title.
     @ViewBuilder var accessory: Accessory
 
     init(
-        title: String,
-        subtitle: String? = nil,
+        title: LocalizedStringResource,
+        subtitle: LocalizedStringResource? = nil,
         showsDivider: Bool = true,
         @ViewBuilder content: () -> Content,
         @ViewBuilder accessory: () -> Accessory
@@ -28,6 +28,7 @@ struct AnalyticsSection<Content: View, Accessory: View>: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
                     if let subtitle {
                         Text(subtitle)
                             .font(.caption)
@@ -50,8 +51,8 @@ struct AnalyticsSection<Content: View, Accessory: View>: View {
 
 extension AnalyticsSection where Accessory == EmptyView {
     init(
-        title: String,
-        subtitle: String? = nil,
+        title: LocalizedStringResource,
+        subtitle: LocalizedStringResource? = nil,
         showsDivider: Bool = true,
         @ViewBuilder content: () -> Content
     ) {

@@ -9,7 +9,7 @@ struct NeedsAttentionCard: View {
 
     /// The card is always shown, so the label has to say which case this is —
     /// calling a healthy app "needs your attention" would be a lie.
-    private var eyebrow: String {
+    private var eyebrow: LocalizedStringResource {
         metrics.isDeclining ? "Needs your attention" : "Holding steady"
     }
 
@@ -23,6 +23,7 @@ struct NeedsAttentionCard: View {
                 Image(systemName: "chevron.right")
                     .font(.subheadline.bold())
                     .foregroundStyle(.white.opacity(0.85))
+                    .accessibilityHidden(true)
             }
 
             HStack(spacing: 12) {
@@ -33,6 +34,7 @@ struct NeedsAttentionCard: View {
                     size: 44,
                     tint: .white
                 )
+                .accessibilityHidden(true)
                 Text(metrics.appName)
                     .font(.title3.bold())
                     .foregroundStyle(.white)
@@ -57,13 +59,14 @@ struct NeedsAttentionCard: View {
         )
         .clipShape(RoundedRectangle(cornerRadius: 20))
         .shadow(color: Color(hex: 0x39328F).opacity(0.35), radius: 12, y: 6)
+        .accessibilityElement(children: .combine)
     }
 }
 
 /// Placeholder shown while the ranking is still being worked out, so the card
 /// doesn't pop in and shove the list down once metrics land.
 struct NeedsAttentionPlaceholder: View {
-    let message: String
+    let message: LocalizedStringResource
     var isLoading: Bool = false
 
     var body: some View {
@@ -74,6 +77,7 @@ struct NeedsAttentionPlaceholder: View {
             } else {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundStyle(.white)
+                    .accessibilityHidden(true)
             }
             Text(message)
                 .font(.subheadline)

@@ -7,7 +7,9 @@ nonisolated struct KeychainError: Error, LocalizedError, Equatable {
 
     var errorDescription: String? {
         let detail = SecCopyErrorMessageString(status, nil) as String? ?? "Unknown error"
-        return "Keychain error \(status): \(detail)"
+        // A plain string, so the code isn't grouped like a number ("-25,308").
+        let code = String(status)
+        return String(localized: "Keychain error \(code): \(detail)")
     }
 }
 
@@ -17,7 +19,7 @@ nonisolated struct KeychainError: Error, LocalizedError, Equatable {
 /// after the first unlock, but never synced through iCloud Keychain or
 /// restored onto another device from a backup.
 nonisolated enum KeychainHelper {
-    static let accessibility = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+    static var accessibility: CFString { kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly }
 
     /// Stores `value`, replacing any existing item. An empty value deletes it.
     static func save(_ value: String, service: String, account: String) throws {

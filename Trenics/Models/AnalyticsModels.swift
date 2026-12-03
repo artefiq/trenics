@@ -9,7 +9,7 @@ nonisolated enum AnalyticsTimeRange: Int, CaseIterable, Identifiable, Sendable, 
 
     var id: Int { rawValue }
     var days: Int { rawValue }
-    var label: String { "\(rawValue)D" }
+    var label: String { String(localized: "\(rawValue)D", comment: "Time range picker: days, e.g. 7D") }
     var longLabel: String { "Last \(rawValue) days" }
 
     /// Apple produces one report instance per granularity period. Asking for
@@ -70,6 +70,19 @@ nonisolated enum ReportMetric: String, CaseIterable, Sendable, Codable {
         case .sessions: return "Sessions"
         case .retention: return "Retention"
         case .crashes: return "Crashes"
+        }
+    }
+
+    /// `displayName` in the user's language, for messages shown in the app.
+    /// `displayName` itself stays English: the demo uses it as a report name.
+    var localizedName: String {
+        switch self {
+        case .discovery: String(localized: "Discovery & Engagement")
+        case .downloads: String(localized: "Downloads")
+        case .installsAndDeletions: String(localized: "Installs & Deletions")
+        case .sessions: String(localized: "Sessions")
+        case .retention: String(localized: "Retention")
+        case .crashes: String(localized: "Crashes")
         }
     }
 

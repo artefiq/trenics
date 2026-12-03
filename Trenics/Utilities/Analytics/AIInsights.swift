@@ -235,13 +235,13 @@ actor InsightGenerator {
     private static func describe(_ reason: SystemLanguageModel.Availability.UnavailableReason) -> String {
         switch reason {
         case .deviceNotEligible:
-            return "This device doesn't support on-device summaries."
+            return String(localized: "This device doesn't support on-device summaries.")
         case .appleIntelligenceNotEnabled:
-            return "Turn on Apple Intelligence in Settings to see on-device summaries."
+            return String(localized: "Turn on Apple Intelligence in Settings to see on-device summaries.")
         case .modelNotReady:
-            return "The on-device model is still downloading. Try again shortly."
+            return String(localized: "The on-device model is still downloading. Try again shortly.")
         @unknown default:
-            return "On-device summaries aren't available right now."
+            return String(localized: "On-device summaries aren't available right now.")
         }
     }
     #endif

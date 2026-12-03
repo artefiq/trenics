@@ -30,6 +30,7 @@ struct ProfileView: View {
                             Image(systemName: "person.crop.circle.badge.plus")
                                 .font(.title2)
                                 .foregroundStyle(Color("primaryPurple"))
+                                .accessibilityHidden(true)
 
                             Text("No accounts yet")
                                 .font(.headline)
@@ -51,6 +52,13 @@ struct ProfileView: View {
                             .onTapGesture {
                                 select(account)
                             }
+                            // A tap gesture alone isn't a button to VoiceOver.
+                            .accessibilityElement(children: .combine)
+                            .accessibilityAddTraits(
+                                accountsStore.selectedAccountId == account.id ? [.isButton, .isSelected] : .isButton
+                            )
+                            .accessibilityHint("Switches to this account")
+                            .accessibilityAction { select(account) }
                             // Swipe rather than always-visible buttons, so the
                             // row looks exactly as it did before. The demo is
                             // read-only, so it has none; it's left from below.
@@ -78,22 +86,21 @@ struct ProfileView: View {
 
                         ProfileHeaderInfoView(
                             initials: String(accountsStore.selectedAccount?.label.prefix(2) ?? "?"),
-                            name: accountsStore.selectedAccount?.label ?? "No account connected",
+                            name: accountsStore.selectedAccount?.label ?? String(localized: "No account connected"),
                             subtitle: appCountText,
                             avatarColor: Color("primaryPurple")
                         )
 
-                        HStack {
-                            Text("Accounts")
-                                .font(.title3)
-                                .fontWeight(.bold)
-                                .foregroundColor(.primary)
-
-                            Spacer()
-
-                            Text("Tap to change")
-                                .font(.footnote)
-                                .foregroundColor(.secondary)
+                        ViewThatFits(in: .horizontal) {
+                            HStack {
+                                accountsTitle
+                                Spacer()
+                                accountsHint
+                            }
+                            VStack(alignment: .leading, spacing: 2) {
+                                accountsTitle
+                                accountsHint
+                            }
                         }
                     }
                     .textCase(nil)
@@ -145,13 +152,16 @@ struct ProfileView: View {
                                         .font(.body)
                                         .bold()
                                 }
+                                .accessibilityHidden(true)
 
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(selected.isDemo ? "Leave Demo" : "Log Out")
                                         .font(.body)
                                         .fontWeight(.bold)
                                         .foregroundColor(.red)
-                                    Text(selected.isDemo ? "Remove the sample data" : selected.label.isEmpty ? "Unnamed Account" : selected.label)
+                                    Text(selected.isDemo
+                                         ? String(localized: "Remove the sample data")
+                                         : selected.label.isEmpty ? String(localized: "Unnamed Account") : selected.label)
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
@@ -231,10 +241,24 @@ struct ProfileView: View {
 
     /// "12 apps" once the dashboard has loaded the selected account's apps;
     /// hidden until then rather than showing a placeholder.
+    private var accountsTitle: some View {
+        Text("Accounts")
+            .font(.title3)
+            .fontWeight(.bold)
+            .foregroundColor(.primary)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var accountsHint: some View {
+        Text("Tap to change")
+            .font(.footnote)
+            .foregroundColor(.secondary)
+    }
+
     private var appCountText: String? {
         guard let id = accountsStore.selectedAccountId,
               let count = accountsStore.appCounts[id] else { return nil }
-        return count == 1 ? "1 app" : "\(count) apps"
+        return count == 1 ? String(localized: "1 app") : String(localized: "\(count) apps")
     }
 
     // MARK: Actions
@@ -286,10 +310,11 @@ struct ProfileView: View {
 }
 
 // MARK: - PREVIEW
-struct ProfileView_Previews: PreviewProvider {
-    static var previews: some View {
-        NavigationStack {
-            ProfileView(accountsStore: .inMemory())
-        }
+// DEBUG only, like `AccountsStore.inMemory` it uses.
+#if DEBUG
+#Preview {
+    NavigationStack {
+        ProfileView(accountsStore: .inMemory())
     }
 }
+#endif

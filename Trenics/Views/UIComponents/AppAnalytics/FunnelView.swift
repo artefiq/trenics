@@ -45,6 +45,7 @@ private struct FunnelBar: View {
     let stage: FunnelStage
     let widthFraction: Double
     let tint: Color
+    @ScaledMetric(relativeTo: .subheadline) private var barHeight: CGFloat = 44
 
     var body: some View {
         GeometryReader { geo in
@@ -68,7 +69,8 @@ private struct FunnelBar: View {
                 }
             }
         }
-        .frame(height: 44)
+        .frame(height: barHeight)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -79,6 +81,7 @@ private struct ConversionConnector: View {
         HStack(spacing: 6) {
             Image(systemName: "arrow.down")
                 .font(.caption2)
+                .accessibilityHidden(true)
             Text(rate.map { "\($0.percentFormatted) convert" } ?? "—")
                 .font(.caption2.bold())
         }

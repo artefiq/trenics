@@ -8,10 +8,10 @@ enum APIError: Error, LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidURL: return "Invalid URL."
-        case .httpError(let code, let message): return "HTTP \(code): \(message)"
-        case .decodingError(let err): return "Failed to decode response: \(err.localizedDescription)"
-        case .noData: return "No data returned."
+        case .invalidURL: return String(localized: "Invalid URL.")
+        case .httpError(let code, let message): return String(localized: "HTTP \(code): \(message)")
+        case .decodingError(let err): return String(localized: "Failed to decode response: \(err.localizedDescription)")
+        case .noData: return String(localized: "No data returned.")
         }
     }
 }
@@ -19,7 +19,7 @@ enum APIError: Error, LocalizedError {
 /// Everything the app asks of App Store Connect. The live implementation is
 /// `AppStoreConnectClient`; a canned implementation (demo mode, tests) can
 /// stand in for it.
-protocol AppStoreConnectAPI: AnyObject {
+protocol AppStoreConnectAPI: AnyObject, Sendable {
     // Apps
     func fetchAllApps(maxPages: Int) async throws -> [AppResource]
     func fetchAppIcon(appId: String) async throws -> ImageAsset?
