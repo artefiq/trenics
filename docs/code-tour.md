@@ -120,7 +120,7 @@ No screenshot: this screen needs real data, so it waits for demo mode.
 | Components | All of `UIComponents/AppAnalytics/`: `AnalyticsSection`, `StatCard`, `FunnelView`, `BreakdownListView`, `InsightDisclosures`, `ExplainerRow`, `ReviewCard`, `ReviewRatingViews`, `ReviewThemeViews`, `TranslateButton`, `AIThinkingIndicator`, `OnDeviceBadge`, `AnalyticsControls`, `MetricFormatting` |
 | How you get here | App hub → one of the three cards |
 
-Each file holds the page view, its page model (`…PageModel`, `…Metrics`) and its private chart views together. Step 6 splits them up. The Reviews page is the only place the second API client (`AnalyticsAPIClient`) is used, for `fetchReviewResponse`.
+Each file holds the page view, its page model (`…PageModel`, `…Metrics`) and its private chart views together. Step 6 splits them up. The Reviews page also fetches developer replies through `fetchReviewResponse` on the shared client.
 
 No screenshots: these pages need real data, so they wait for demo mode.
 

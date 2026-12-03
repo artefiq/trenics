@@ -74,8 +74,8 @@ final class AccountsStore: ObservableObject {
         }
     }
 
-    func makeClient(for account: APIAccount) -> AppStoreConnectClient {
-        AppStoreConnectClient(issuerId: account.issuerId, keyId: account.keyId, privateKeyPEM: account.privateKeyPEM)
+    func makeClient(for account: APIAccount) -> any AppStoreConnectAPI {
+        AppStoreConnectClient(account: account)
     }
 
     private func persistAccounts() {

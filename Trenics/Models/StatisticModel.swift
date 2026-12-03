@@ -85,8 +85,18 @@ nonisolated struct ReviewAttributes: Codable, Hashable, Sendable {
     let territory: String?
 }
 
-// Developer responses are modelled by `CustomerReviewResponseResource` in
-// AnalyticsModel.swift and fetched through `AnalyticsAPIClient`.
+// MARK: - Developer Responses (GET /v1/customerReviews/{reviewId}/response)
+
+nonisolated struct CustomerReviewResponse: Codable, Identifiable, Hashable, Sendable {
+    let id: String
+    let attributes: ReviewResponseAttributes
+}
+
+nonisolated struct ReviewResponseAttributes: Codable, Hashable, Sendable {
+    let responseBody: String
+    let lastModifiedDate: String?
+    let state: String?
+}
 
 // MARK: - Analytics Report Requests
 

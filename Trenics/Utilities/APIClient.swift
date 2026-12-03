@@ -16,7 +16,37 @@ enum APIError: Error, LocalizedError {
     }
 }
 
-final class AppStoreConnectClient {
+/// Everything the app asks of App Store Connect. The live implementation is
+/// `AppStoreConnectClient`; a canned implementation (demo mode, tests) can
+/// stand in for it.
+protocol AppStoreConnectAPI: AnyObject {
+    // Apps
+    func fetchAllApps(maxPages: Int) async throws -> [AppResource]
+    func fetchAppIcon(appId: String) async throws -> ImageAsset?
+
+    // Ratings & reviews
+    func fetchAllReviews(appId: String, maxPages: Int) async throws -> [CustomerReview]
+    func fetchReviewResponse(reviewId: String) async throws -> CustomerReviewResponse?
+
+    // Analytics reports
+    func findOrCreateOngoingRequest(appId: String) async throws -> String
+    func fetchReports(requestId: String) async throws -> [AnalyticsReportResource]
+    func fetchInstances(reportId: String, granularity: ReportGranularity, limit: Int) async throws -> [AnalyticsReportInstanceResource]
+    func fetchSegments(instanceId: String) async throws -> [AnalyticsReportSegmentResource]
+    func downloadSegment(url: String) async throws -> Data
+}
+
+extension AppStoreConnectAPI {
+    func fetchAllApps() async throws -> [AppResource] {
+        try await fetchAllApps(maxPages: 10)
+    }
+
+    func fetchAllReviews(appId: String) async throws -> [CustomerReview] {
+        try await fetchAllReviews(appId: appId, maxPages: 10)
+    }
+}
+
+final class AppStoreConnectClient: AppStoreConnectAPI {
     private let issuerId: String
     private let keyId: String
     private let privateKeyPEM: String
@@ -28,61 +58,15 @@ final class AppStoreConnectClient {
         self.privateKeyPEM = privateKeyPEM
     }
 
-    private func makeToken() throws -> String {
-        try AppStoreConnectJWT.generate(issuerId: issuerId, keyId: keyId, privateKeyPEM: privateKeyPEM)
-    }
-
-    private func request(_ urlString: String, method: String = "GET", body: Data? = nil) async throws -> Data {
-        guard let url = URL(string: urlString) else { throw APIError.invalidURL }
-        var req = URLRequest(url: url)
-        req.httpMethod = method
-        req.setValue("Bearer \(try makeToken())", forHTTPHeaderField: "Authorization")
-        if let body {
-            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            req.httpBody = body
-        }
-        let (data, response) = try await URLSession.shared.data(for: req)
-        guard let http = response as? HTTPURLResponse else { throw APIError.noData }
-        guard (200..<300).contains(http.statusCode) else {
-            let message = String(data: data, encoding: .utf8) ?? "Unknown error"
-            throw APIError.httpError(http.statusCode, message)
-        }
-        return data
+    convenience init(account: APIAccount) {
+        self.init(issuerId: account.issuerId, keyId: account.keyId, privateKeyPEM: account.privateKeyPEM)
     }
 
     // MARK: Apps
 
-    func fetchAllApps(maxPages: Int = 10) async throws -> [AppResource] {
-        var results: [AppResource] = []
-        var urlString: String? = "\(baseURL)/apps?limit=200&sort=name"
-        var page = 0
-        while let current = urlString, page < maxPages {
-            let data = try await request(current)
-            let decoded = try decode(JSONAPIResponse<AppResource>.self, from: data)
-            results.append(contentsOf: decoded.data)
-            urlString = decoded.links?.next
-            page += 1
-        }
-        return results
+    func fetchAllApps(maxPages: Int) async throws -> [AppResource] {
+        try await fetchAllPages(from: "\(baseURL)/apps?limit=200&sort=name", maxPages: maxPages)
     }
-
-    // MARK: Ratings & Reviews
-
-    func fetchAllReviews(appId: String, maxPages: Int = 10) async throws -> [CustomerReview] {
-        var results: [CustomerReview] = []
-        var urlString: String? = "\(baseURL)/apps/\(appId)/customerReviews?limit=200&sort=-createdDate"
-        var page = 0
-        while let current = urlString, page < maxPages {
-            let data = try await request(current)
-            let decoded = try decode(JSONAPIResponse<CustomerReview>.self, from: data)
-            results.append(contentsOf: decoded.data)
-            urlString = decoded.links?.next
-            page += 1
-        }
-        return results
-    }
-
-    // MARK: App Icons
 
     /// The newest build's icon asset, or nil when the app has no build with
     /// artwork — which is normal for an app that has never been uploaded.
@@ -92,6 +76,27 @@ final class AppStoreConnectClient {
         )
         let decoded = try decode(JSONAPIResponse<BuildResource>.self, from: data)
         return decoded.data.first?.attributes?.iconAssetToken
+    }
+
+    // MARK: Ratings & Reviews
+
+    func fetchAllReviews(appId: String, maxPages: Int) async throws -> [CustomerReview] {
+        try await fetchAllPages(
+            from: "\(baseURL)/apps/\(appId)/customerReviews?limit=200&sort=-createdDate",
+            maxPages: maxPages
+        )
+    }
+
+    /// The developer's reply to a review, or nil when there isn't one. Apple
+    /// answers 404 (or an empty `data`) for unanswered reviews.
+    func fetchReviewResponse(reviewId: String) async throws -> CustomerReviewResponse? {
+        let data: Data
+        do {
+            data = try await request("\(baseURL)/customerReviews/\(reviewId)/response")
+        } catch APIError.httpError(404, _) {
+            return nil
+        }
+        return try decode(JSONAPISingleResponse<CustomerReviewResponse?>.self, from: data).data
     }
 
     // MARK: App Analytics
@@ -128,8 +133,8 @@ final class AppStoreConnectClient {
 
     func fetchInstances(
         reportId: String,
-        granularity: ReportGranularity = .daily,
-        limit: Int = 30
+        granularity: ReportGranularity,
+        limit: Int
     ) async throws -> [AnalyticsReportInstanceResource] {
         let data = try await request(
             "\(baseURL)/analyticsReports/\(reportId)/instances?filter[granularity]=\(granularity.rawValue)&limit=\(limit)"
@@ -144,10 +149,51 @@ final class AppStoreConnectClient {
 
     func downloadSegment(url: String) async throws -> Data {
         // Segment URLs are pre-signed; no Authorization header needed or wanted here.
-        guard let u = URL(string: url) else { throw APIError.invalidURL }
-        let (data, response) = try await URLSession.shared.data(from: u)
-        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-            throw APIError.httpError((response as? HTTPURLResponse)?.statusCode ?? -1, "Segment download failed")
+        try await request(url, authorized: false)
+    }
+
+    // MARK: Plumbing
+
+    private func makeToken() throws -> String {
+        try AppStoreConnectJWT.generate(issuerId: issuerId, keyId: keyId, privateKeyPEM: privateKeyPEM)
+    }
+
+    /// Follows `links.next` until it runs out or `maxPages` is reached.
+    private func fetchAllPages<T: Codable>(from first: String, maxPages: Int) async throws -> [T] {
+        var results: [T] = []
+        var urlString: String? = first
+        var page = 0
+        while let current = urlString, page < maxPages {
+            let data = try await request(current)
+            let decoded = try decode(JSONAPIResponse<T>.self, from: data)
+            results.append(contentsOf: decoded.data)
+            urlString = decoded.links?.next
+            page += 1
+        }
+        return results
+    }
+
+    private func request(
+        _ urlString: String,
+        method: String = "GET",
+        body: Data? = nil,
+        authorized: Bool = true
+    ) async throws -> Data {
+        guard let url = URL(string: urlString) else { throw APIError.invalidURL }
+        var req = URLRequest(url: url)
+        req.httpMethod = method
+        if authorized {
+            req.setValue("Bearer \(try makeToken())", forHTTPHeaderField: "Authorization")
+        }
+        if let body {
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.httpBody = body
+        }
+        let (data, response) = try await URLSession.shared.data(for: req)
+        guard let http = response as? HTTPURLResponse else { throw APIError.noData }
+        guard (200..<300).contains(http.statusCode) else {
+            let message = String(data: data, encoding: .utf8) ?? "Unknown error"
+            throw APIError.httpError(http.statusCode, message)
         }
         return data
     }

@@ -30,7 +30,7 @@ final class AnalyticsSession: ObservableObject {
     let app: AppResource
     let account: APIAccount
 
-    private var client: AppStoreConnectClient?
+    private var client: (any AppStoreConnectAPI)?
     private var handshake: Task<Handshake, Error>?
 
     struct Handshake: Sendable {
@@ -44,21 +44,12 @@ final class AnalyticsSession: ObservableObject {
     }
 
     /// Reuses a single client so the JWT-signing inputs stay consistent.
-    func makeClient() throws -> AppStoreConnectClient {
+    func makeClient() throws -> any AppStoreConnectAPI {
         guard account.isUsable else { throw AnalyticsError.credentialsIncomplete }
         if let client { return client }
-        let created = AppStoreConnectClient(
-            issuerId: account.issuerId,
-            keyId: account.keyId,
-            privateKeyPEM: account.privateKeyPEM
-        )
+        let created = AppStoreConnectClient(account: account)
         client = created
         return created
-    }
-
-    /// The reviews endpoints live on the account-scoped client.
-    func makeAnalyticsClient() -> AnalyticsAPIClient {
-        AnalyticsAPIClient(account: account)
     }
 
     /// Concurrent callers share one in-flight handshake rather than racing to
