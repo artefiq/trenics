@@ -1,6 +1,6 @@
 # Trenics unit test plan
 
-Status: draft for review. Nothing here is built yet.
+Status: approved on 3 December 2026 (Q9 in the [polish plan](polish-plan.md)), with a 70% coverage bar and no CI. Sections 1–4 are built; section 5 is not.
 
 ## Goal
 
@@ -220,8 +220,7 @@ The model's actual output isn't tested, because it changes between devices and O
 - `xcodebuild test` passes on a clean checkout with no signing setup.
 - Each suite in sections 1–4 exists and passes, apart from tests marked as known bugs.
 - Every known-bug test, starting with `invalidateAll`, is fixed in the same PR as its test or marked `withKnownIssue` with a linked issue.
-- Line coverage of `Models/` and `Utilities/` is at least 80%, not counting the Foundation Models calls in `AIInsights.swift`.
-- CI runs the suite on every PR to `dev` and `main`. This follows the CI decision.
+- Line coverage of `Models/` and `Utilities/` is at least 70%, not counting the Foundation Models calls in `AIInsights.swift`.
 
 ## PR order
 
@@ -229,4 +228,4 @@ The model's actual output isn't tested, because it changes between devices and O
 2. **Storage seams and section 2**, including the `invalidateAll` fix.
 3. **Merged API client, `StubURLProtocol`, and section 3.** This waits until the two clients have been merged.
 4. **Page models moved out of the views, and section 4.** This is part of splitting the views.
-5. **Section 5 and the CI workflow.**
+5. **Section 5.**
