@@ -114,9 +114,10 @@ Trenics/
     ├── Dashboard/
     ├── AppStats/           # per-app hub and the Impressions, Retention and Reviews pages
     ├── Profile/
+    ├── Layouts/            # the textured background behind the screens
     └── UIComponents/       # shared components, grouped by screen
 TrenicsTests/               # Swift Testing suites, with recorded API fixtures
-docs/                       # code tour, privacy policy, release checklist
+docs/                       # code tour, test plan, privacy policy, release checklist
 ```
 
 [docs/code-tour.md](docs/code-tour.md) walks through every screen and the conventions for strings and accessibility.
