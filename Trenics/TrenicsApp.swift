@@ -25,6 +25,9 @@ struct TrenicsApp: App {
                 }
             }
             .preferredColorScheme(isDarkMode ? .dark : .light)
+            .task(priority: .background) {
+                await AnalyticsCacheStore.shared.pruneExpired()
+            }
         }
     }
 }

@@ -35,7 +35,7 @@ final class AppIconStore: ObservableObject {
         inFlight.insert(appId)
         defer { inFlight.remove(appId) }
 
-        let key = "\(appId)-icon-url"
+        let key = CacheKey.iconURL(account: account.id, appId: appId)
         if let cached = await cache.load(String.self, key: key),
            AnalyticsCacheStore.isFresh(cached.fetchedAt, within: freshness) {
             // An empty string is how "checked, no artwork" is stored.

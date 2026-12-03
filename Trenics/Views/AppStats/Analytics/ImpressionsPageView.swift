@@ -156,8 +156,8 @@ final class ImpressionsPageModel: ObservableObject {
     @Published private(set) var lastUpdated: Date?
     @Published private(set) var isLoading = false
     @Published private(set) var isGeneratingInsights = false
-    @Published private(set) var errorMessage: String?
-    @Published private(set) var warnings: [String] = []
+    @Published private(set) var loadError: UserFacingError?
+    @Published private(set) var warnings: [UserFacingError] = []
     @Published private(set) var findings: [InsightFinding] = []
     @Published private(set) var actions: [InsightAction] = []
     @Published private(set) var insightUnavailableMessage: String?
@@ -185,7 +185,7 @@ final class ImpressionsPageModel: ObservableObject {
 
     private func load(forceRefresh: Bool) async {
         isLoading = true
-        errorMessage = nil
+        loadError = nil
         warnings = []
         defer { isLoading = false }
 
@@ -196,14 +196,14 @@ final class ImpressionsPageModel: ObservableObject {
         let (discoveryResult, downloadsResult) = await (discovery, downloads)
 
         var stamps: [Date] = []
-        var failures: [String] = []
+        var failures: [UserFacingError] = []
 
         switch discoveryResult {
         case .success(let dated):
             discoveryTable = dated.table
             stamps.append(dated.fetchedAt)
         case .failure(let error):
-            failures.append(error.localizedDescription)
+            failures.append(UserFacingError(error))
         }
 
         switch downloadsResult {
@@ -211,15 +211,15 @@ final class ImpressionsPageModel: ObservableObject {
             downloadsTable = dated.table
             stamps.append(dated.fetchedAt)
         case .failure(let error):
-            failures.append(error.localizedDescription)
+            failures.append(UserFacingError(error))
         }
 
         if stamps.isEmpty {
-            errorMessage = failures.first
+            loadError = failures.first
             loadedRange = nil
             return
         }
-        warnings = failures
+        warnings = failures.removingDuplicates()
         lastUpdated = stamps.max()
         loadedRange = range
 
@@ -293,8 +293,8 @@ struct ImpressionsPageView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     header
 
-                    if let errorMessage = model.errorMessage {
-                        ErrorBanner(message: errorMessage)
+                    if let loadError = model.loadError {
+                        ErrorBanner(error: loadError)
                     } else if model.isLoading && !model.metrics.hasData {
                         DataLoadingView(symbol: "chart.bar.fill", text: "Loading discovery data…")
                     } else if !model.metrics.hasData {
@@ -308,7 +308,7 @@ struct ImpressionsPageView: View {
                     }
 
                     ForEach(model.warnings, id: \.self) { warning in
-                        ErrorBanner(message: warning)
+                        ErrorBanner(error: warning)
                     }
                 }
                 .padding(20)

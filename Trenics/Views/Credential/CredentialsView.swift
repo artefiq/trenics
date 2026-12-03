@@ -167,13 +167,32 @@ struct CredentialsView: View {
             keyId: keyId.trimmingCharacters(
                 in: .whitespacesAndNewlines
             ),
-            privateKeyPEM: privateKeyPEM
+            privateKeyPEM: privateKeyPEM.trimmingCharacters(
+                in: .whitespacesAndNewlines
+            )
         )
 
-        if existingAccount != nil {
-            accountsStore.updateAccount(account)
-        } else {
-            accountsStore.addAccount(account)
+        // Signing a throwaway token is the cheapest way to know the key will
+        // work, and it catches a bad paste here instead of on the dashboard.
+        do {
+            _ = try AppStoreConnectJWT.generate(
+                issuerId: account.issuerId, keyId: account.keyId, privateKeyPEM: account.privateKeyPEM
+            )
+        } catch {
+            errorMessage = UserFacingError.badKey
+            return
+        }
+
+        do {
+            if existingAccount != nil {
+                try accountsStore.updateAccount(account)
+            } else {
+                try accountsStore.addAccount(account)
+            }
+        } catch {
+            // Nothing was saved, so stay on the form with the key still filled in.
+            errorMessage = "Couldn't save the key to the Keychain. Try again. (\(error.localizedDescription))"
+            return
         }
 
         dismiss()
@@ -222,9 +241,7 @@ struct CredentialsView: View {
 
 private extension AccountsStore {
     static var preview: AccountsStore {
-        let store = AccountsStore()
-
-        store.accounts = [
+        .inMemory([
             APIAccount(
                 id: UUID(),
                 label: "My App Store Account",
@@ -237,9 +254,7 @@ private extension AccountsStore {
                 -----END PRIVATE KEY-----
                 """
             )
-        ]
-
-        return store
+        ])
     }
 }
 
@@ -248,7 +263,7 @@ struct CredentialsView_Previews: PreviewProvider {
         Group {
             NavigationStack {
                 CredentialsView(
-                    accountsStore: AccountsStore()
+                    accountsStore: .inMemory()
                 )
             }
             .previewDisplayName("Add Account")

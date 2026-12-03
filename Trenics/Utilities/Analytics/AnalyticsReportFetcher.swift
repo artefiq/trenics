@@ -23,7 +23,7 @@ final class AnalyticsReportFetcher {
 
     /// Returns cached data when it was fetched today, otherwise refetches.
     func table(for metric: ReportMetric, range: AnalyticsTimeRange) async throws -> DatedTable {
-        let key = AnalyticsCacheStore.key(appId: appId, metric: metric, range: range)
+        let key = CacheKey.report(account: session.account.id, appId: appId, metric: metric, range: range)
         if let cached = await cache.load(ReportTable.self, key: key),
            AnalyticsCacheStore.isFreshForToday(cached.fetchedAt) {
             return DatedTable(table: cached.value, fetchedAt: cached.fetchedAt)
@@ -68,7 +68,7 @@ final class AnalyticsReportFetcher {
         guard !payloads.isEmpty else { throw AnalyticsError.noInstances(metric) }
 
         let merged = try await Self.decodeAndMerge(payloads)
-        let key = AnalyticsCacheStore.key(appId: appId, metric: metric, range: range)
+        let key = CacheKey.report(account: session.account.id, appId: appId, metric: metric, range: range)
         let fetchedAt = await cache.save(merged, key: key)
         return DatedTable(table: merged, fetchedAt: fetchedAt)
     }
@@ -93,7 +93,7 @@ final class AnalyticsReportFetcher {
     static let reviewFreshnessWindow: TimeInterval = 3 * 60 * 60
 
     func reviews(forceRefresh: Bool = false) async throws -> (reviews: [CustomerReview], fetchedAt: Date) {
-        let key = AnalyticsCacheStore.reviewsKey(appId: appId)
+        let key = CacheKey.reviews(account: session.account.id, appId: appId)
         if !forceRefresh,
            let cached = await cache.load([CustomerReview].self, key: key),
            AnalyticsCacheStore.isFresh(cached.fetchedAt, within: Self.reviewFreshnessWindow) {

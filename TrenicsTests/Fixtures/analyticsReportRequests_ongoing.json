@@ -1,0 +1,20 @@
+{
+  "data": [
+    {
+      "type": "analyticsReportRequests",
+      "id": "req-snap",
+      "attributes": {
+        "accessType": "ONE_TIME_SNAPSHOT",
+        "stoppedDueToInactivity": false
+      }
+    },
+    {
+      "type": "analyticsReportRequests",
+      "id": "req-ongoing",
+      "attributes": {
+        "accessType": "ONGOING",
+        "stoppedDueToInactivity": false
+      }
+    }
+  ]
+}

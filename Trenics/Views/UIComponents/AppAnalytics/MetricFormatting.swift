@@ -1,20 +1,20 @@
 import SwiftUI
 
 extension Double {
+    /// The unit is chosen after rounding, so 999,999 shows as `1.0M`, not `1000.0K`.
     var compactFormatted: String {
-        let value = abs(self)
-        switch value {
-        case 1_000_000_000...:
-            return String(format: "%.1fB", self / 1_000_000_000)
-        case 1_000_000...:
-            return String(format: "%.1fM", self / 1_000_000)
-        case 1_000...:
-            return String(format: "%.1fK", self / 1_000)
-        case 0..<10 where self != self.rounded():
+        let magnitude = abs(self)
+        if magnitude < 10, self != self.rounded() {
             return String(format: "%.1f", self)
-        default:
+        }
+        if magnitude.rounded() < 1_000 {
             return String(format: "%.0f", self)
         }
+        for (size, suffix) in [(1_000.0, "K"), (1_000_000.0, "M")]
+        where (magnitude / size * 10).rounded() / 10 < 1_000 {
+            return String(format: "%.1f", self / size) + suffix
+        }
+        return String(format: "%.1f", self / 1_000_000_000) + "B"
     }
 
     var percentFormatted: String { String(format: "%.1f%%", self * 100) }

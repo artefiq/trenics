@@ -17,6 +17,7 @@ struct ProfileView: View {
     @State private var switchedToName: String?
     @State private var accountToEdit: APIAccount?
     @State private var accountToDelete: APIAccount?
+    @State private var deleteError: String?
     @State private var isConfirmingLogOut = false
     @State private var bannerDismissTask: Task<Void, Never>?
     
@@ -189,7 +190,7 @@ struct ProfileView: View {
         ) {
             Button("Delete Account", role: .destructive) {
                 if let accountToDelete {
-                    accountsStore.deleteAccount(accountToDelete)
+                    delete(accountToDelete)
                 }
                 accountToDelete = nil
             }
@@ -206,6 +207,17 @@ struct ProfileView: View {
             Button("Cancel", role: .cancel) { }
         } message: {
             Text("Its API key will be removed from this device. You can add it again at any time.")
+        }
+        .alert(
+            "Couldn't remove the account",
+            isPresented: Binding(
+                get: { deleteError != nil },
+                set: { if !$0 { deleteError = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) { deleteError = nil }
+        } message: {
+            Text(deleteError ?? "")
         }
         .onDisappear { bannerDismissTask?.cancel() }
     }
@@ -227,9 +239,20 @@ struct ProfileView: View {
         showBanner(for: account.label.isEmpty ? "Unnamed Account" : account.label)
     }
 
+    /// Returns false, after showing why, when the key couldn't be removed.
+    @discardableResult
+    private func delete(_ account: APIAccount) -> Bool {
+        do {
+            try accountsStore.deleteAccount(account)
+            return true
+        } catch {
+            deleteError = "Its API key couldn't be removed from the Keychain, so the account was kept. (\(error.localizedDescription))"
+            return false
+        }
+    }
+
     private func logOutSelected() {
-        guard let current = accountsStore.selectedAccount else { return }
-        accountsStore.deleteAccount(current)
+        guard let current = accountsStore.selectedAccount, delete(current) else { return }
         // Deleting the selected account promotes the next one, so say which,
         // rather than leaving the header to change silently again.
         if let next = accountsStore.selectedAccount {
@@ -252,7 +275,7 @@ struct ProfileView: View {
 struct ProfileView_Previews: PreviewProvider {
     static var previews: some View {
         NavigationStack {
-            ProfileView(accountsStore: AccountsStore())
+            ProfileView(accountsStore: .inMemory())
         }
     }
 }

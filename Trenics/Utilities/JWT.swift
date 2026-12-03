@@ -7,7 +7,7 @@ enum JWTError: Error, LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidKey: return "Could not parse the .p8 private key. Make sure you pasted the full contents, including the BEGIN/END PRIVATE KEY lines."
+        case .invalidKey: return "That doesn't look like a .p8 key."
         case .signingFailed: return "Failed to sign the JWT."
         }
     }
@@ -16,13 +16,17 @@ enum JWTError: Error, LocalizedError {
 /// Builds a short-lived ES256 JSON Web Token as required by the App Store Connect API.
 /// See: https://developer.apple.com/documentation/appstoreconnectapi/generating-tokens-for-api-requests
 enum AppStoreConnectJWT {
-    static func generate(issuerId: String, keyId: String, privateKeyPEM: String) throws -> String {
+    /// Apple caps tokens at 20 minutes; a minute short of that leaves room
+    /// for clock drift between the phone and Apple.
+    static let lifetime: TimeInterval = 19 * 60
+
+    static func generate(issuerId: String, keyId: String, privateKeyPEM: String, now date: Date = Date()) throws -> String {
         let header: [String: Any] = ["alg": "ES256", "kid": keyId, "typ": "JWT"]
-        let now = Int(Date().timeIntervalSince1970)
+        let now = Int(date.timeIntervalSince1970)
         let payload: [String: Any] = [
             "iss": issuerId,
             "iat": now,
-            "exp": now + 19 * 60, // Apple caps tokens at 20 minutes
+            "exp": now + Int(lifetime),
             "aud": "appstoreconnect-v1"
         ]
 
@@ -31,7 +35,8 @@ enum AppStoreConnectJWT {
 
         let signingInput = "\(base64URLEncode(headerData)).\(base64URLEncode(payloadData))"
 
-        guard let privateKey = try? P256.Signing.PrivateKey(pemRepresentation: privateKeyPEM) else {
+        let pem = privateKeyPEM.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let privateKey = try? P256.Signing.PrivateKey(pemRepresentation: pem) else {
             throw JWTError.invalidKey
         }
         guard let signingData = signingInput.data(using: .utf8) else {
