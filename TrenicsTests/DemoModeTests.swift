@@ -224,3 +224,24 @@ import Testing
         #expect(MetricExtractor.rows(table.rows, dateColumn: nil, within: .week).count == 2)
     }
 }
+
+/// The demo account's icons come from the demo client, not Apple. Before
+/// this, the store built a real client, whose signing failed with no key: the
+/// error left nothing cached, so this checks for the cached "no artwork".
+@MainActor
+@Suite struct DemoIconTests {
+    @Test func demoIconsResolveWithoutTheRealClient() async throws {
+        let cache = AnalyticsCacheStore(
+            directory: FileManager.default.temporaryDirectory.appendingPathComponent("icons-\(UUID().uuidString)")
+        )
+        let store = AppIconStore(cache: cache)
+        let appId = try #require(try await DemoClient().fetchAllApps().first?.id)
+
+        await store.loadIfNeeded(appId: appId, account: .demo)
+
+        #expect(store.isResolved(appId))
+        #expect(store.url(for: appId) == nil)
+        let cached = await cache.load(String.self, key: CacheKey.iconURL(account: APIAccount.demo.id, appId: appId))
+        #expect(cached?.value == "")
+    }
+}

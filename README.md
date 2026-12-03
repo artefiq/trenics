@@ -22,6 +22,8 @@ Trenics is an iOS app for developers who ship on the App Store. Connect an App S
 - **AI insights**: summaries, findings in plain language, suggested actions, and review themes, all generated on the device
 - **On-demand translation** of reviews written in other languages
 - **Daily caching**, so reopening the app doesn't refetch reports Apple only updates once a day
+- **Sample data**: try every screen with three made-up apps, no API key needed
+- **Accessible**: VoiceOver labels and Audio Graphs on every chart, and layouts that hold up at the largest text sizes
 - **Dark mode**
 
 ## How it works
@@ -85,6 +87,8 @@ flowchart TD
 4. Create an API key in App Store Connect under **Users and Access → Integrations → App Store Connect API**, with **Admin** access. Download the `.p8` file; Apple only lets you download it once.
 5. In the app, enter the Issuer ID, Key ID and the contents of the `.p8` file. The in-app guide walks through each step.
 
+To look around without a key, tap **Try with sample data** on the last onboarding page. The demo account has three made-up apps, each telling a different story (a launch that's growing, an app losing reach, and one with a crash bug its reviews complain about). It never contacts App Store Connect. Leave it from the profile.
+
 > [!NOTE]
 > On a new key, Apple can take **24–48 hours** to start producing analytics reports. Reviews show up right away; impressions and retention fill in once Apple's reports are ready.
 
@@ -92,23 +96,44 @@ flowchart TD
 
 ```text
 Config/
-└── Signing.xcconfig      # shared signing; includes your Signing.local.xcconfig
+└── Signing.xcconfig        # shared signing; includes your Signing.local.xcconfig
 Trenics/
-├── TrenicsApp.swift      # entry point: onboarding or dashboard
-├── Models/               # API resources and view models for metrics
+├── TrenicsApp.swift        # entry point: onboarding or dashboard
+├── Localizable.xcstrings   # String Catalog (English)
+├── PrivacyInfo.xcprivacy   # privacy manifest
+├── Models/                 # API resources, page models and metric maths
 ├── Utilities/
-│   ├── APIClient.swift   # App Store Connect client, JWT signing
-│   ├── AccountsStore.swift
-│   └── Analytics/        # report fetching, caching, AI insights, translation
+│   ├── APIClient.swift     # App Store Connect client
+│   ├── AccountsStore.swift # accounts; keys live in the Keychain
+│   ├── Analytics/          # report fetching, caching, AI insights, translation
+│   ├── Networking/         # retries, rate limiting, user-facing errors
+│   └── Demo/               # the sample-data client and its story
 └── Views/
     ├── Onboarding/
-    ├── Credential/       # API key entry and setup guide
+    ├── Credential/         # API key entry and setup guide
     ├── Dashboard/
-    ├── AppStats/         # per-app hub and analytics pages
+    ├── AppStats/           # per-app hub and the Impressions, Retention and Reviews pages
     ├── Profile/
-    ├── MultiAccounts/
-    └── UIComponents/     # shared components, grouped by screen
+    └── UIComponents/       # shared components, grouped by screen
+TrenicsTests/               # Swift Testing suites, with recorded API fixtures
+docs/                       # code tour, privacy policy, release checklist
 ```
+
+[docs/code-tour.md](docs/code-tour.md) walks through every screen and the conventions for strings and accessibility.
+
+## Running the tests
+
+In Xcode, press **⌘U** with the **Trenics** scheme. From the command line:
+
+```bash
+xcodebuild test -project Trenics.xcodeproj -scheme Trenics -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+
+The tests use Swift Testing and never touch the network: API calls are answered from fixtures in `TrenicsTests/Fixtures`. Account tests keep keys in memory; only `KeychainHelperTests` uses the simulator's Keychain, under its own service name.
+
+## Privacy
+
+Trenics collects no data. Keys stay in the Keychain, AI runs on the device, and the only server it talks to is Apple's. See the [privacy policy](docs/privacy.md). [docs/release.md](docs/release.md) has the App Store privacy answers and the release checklist.
 
 ## Team
 
