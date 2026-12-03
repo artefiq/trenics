@@ -8,25 +8,14 @@
 import SwiftUI
 
 struct AppItemModel: Identifiable {
-    /// The App Store Connect app id for real apps, so rows keep a stable
-    /// identity across refreshes. Falls back to a generated id for samples
-    /// and previews.
+    /// The App Store Connect app id, so rows keep a stable identity across refreshes.
     let id: String
     let name: String
     let description: String
     let iconName: String
-    /// The App Store Connect resource this row came from, kept so tapping the
-    /// row can open analytics for the real app. `nil` for samples and previews,
-    /// which have no counterpart on the API.
-    let resource: AppResource?
-
-    init(id: String = UUID().uuidString, name: String, description: String, iconName: String) {
-        self.id = id
-        self.name = name
-        self.description = description
-        self.iconName = iconName
-        self.resource = nil
-    }
+    /// The App Store Connect resource this row came from, so tapping the row
+    /// can open analytics for it.
+    let resource: AppResource
 
     /// Maps an app fetched from App Store Connect onto the dashboard's row model.
     /// The API exposes no description field, so the bundle id (or SKU) stands in

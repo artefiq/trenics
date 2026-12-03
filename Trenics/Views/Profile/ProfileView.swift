@@ -52,20 +52,23 @@ struct ProfileView: View {
                                 select(account)
                             }
                             // Swipe rather than always-visible buttons, so the
-                            // row looks exactly as it did before.
+                            // row looks exactly as it did before. The demo is
+                            // read-only, so it has none; it's left from below.
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                Button(role: .destructive) {
-                                    accountToDelete = account
-                                } label: {
-                                    Label("Delete", systemImage: "trash")
-                                }
+                                if !account.isDemo {
+                                    Button(role: .destructive) {
+                                        accountToDelete = account
+                                    } label: {
+                                        Label("Delete", systemImage: "trash")
+                                    }
 
-                                Button {
-                                    accountToEdit = account
-                                } label: {
-                                    Label("Edit", systemImage: "pencil")
+                                    Button {
+                                        accountToEdit = account
+                                    } label: {
+                                        Label("Edit", systemImage: "pencil")
+                                    }
+                                    .tint(Color("primaryPurple"))
                                 }
-                                .tint(Color("primaryPurple"))
                             }
                         }
                     }
@@ -125,7 +128,11 @@ struct ProfileView: View {
 
                     if let selected = accountsStore.selectedAccount {
                         Button {
-                            isConfirmingLogOut = true
+                            if selected.isDemo {
+                                leaveDemo()
+                            } else {
+                                isConfirmingLogOut = true
+                            }
                         } label: {
                             HStack(spacing: 16) {
                                 ZStack {
@@ -140,11 +147,11 @@ struct ProfileView: View {
                                 }
 
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text("Log Out")
+                                    Text(selected.isDemo ? "Leave Demo" : "Log Out")
                                         .font(.body)
                                         .fontWeight(.bold)
                                         .foregroundColor(.red)
-                                    Text(selected.label.isEmpty ? "Unnamed Account" : selected.label)
+                                    Text(selected.isDemo ? "Remove the sample data" : selected.label.isEmpty ? "Unnamed Account" : selected.label)
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
@@ -260,7 +267,14 @@ struct ProfileView: View {
         }
     }
 
-    private func showBanner(for name: String) {
+    private func leaveDemo() {
+        accountsStore.leaveDemo()
+        if let next = accountsStore.selectedAccount {
+            showBanner(for: next.label.isEmpty ? "Unnamed Account" : next.label)
+        }
+    }
+
+        private func showBanner(for name: String) {
         bannerDismissTask?.cancel()
         withAnimation(.easeOut(duration: 0.25)) { switchedToName = name }
         bannerDismissTask = Task {

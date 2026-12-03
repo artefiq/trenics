@@ -37,14 +37,14 @@ enum DashboardMetricsLoader {
         }
 
         let session = AnalyticsSession(app: app, account: account)
-        let fetcher = AnalyticsReportFetcher(session: session)
+        let fetcher = AnalyticsReportFetcher(session: session, cache: cache)
 
         var metrics = AppDashboardMetrics(id: app.id, appName: app.attributes.name)
         var failures: [Error] = []
 
         // The three are independent, so one stalling doesn't hold up the others.
-        async let discovery = table(fetcher, .discovery)
-        async let retention = table(fetcher, .retention)
+        async let discovery = table(fetcher, .discovery, forceRefresh: forceRefresh)
+        async let retention = table(fetcher, .retention, forceRefresh: forceRefresh)
         async let reviews = reviewStats(session: session, appId: app.id)
 
         let (discoveryResult, retentionResult, reviewResult) = await (discovery, retention, reviews)
@@ -96,12 +96,17 @@ enum DashboardMetricsLoader {
 
     // MARK: Per-metric fetches
 
+    /// A refresh skips the cached report too, not just the summary built from it.
     private static func table(
         _ fetcher: AnalyticsReportFetcher,
-        _ metric: ReportMetric
+        _ metric: ReportMetric,
+        forceRefresh: Bool
     ) async -> Result<ReportTable, Error> {
         do {
-            return .success(try await fetcher.table(for: metric, range: range).table)
+            let dated = forceRefresh
+                ? try await fetcher.refresh(metric: metric, range: range)
+                : try await fetcher.table(for: metric, range: range)
+            return .success(dated.table)
         } catch {
             return .failure(error)
         }

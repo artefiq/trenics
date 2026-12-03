@@ -25,7 +25,9 @@ import Testing
         let metrics = try metrics()
         #expect(metrics.impressions == 4050)
         #expect(metrics.pageViews == 340)
-        #expect(metrics.downloads == 200)
+        // The download on the 20th is a week before the range, so it only
+        // counts towards the delta.
+        #expect(metrics.downloads == 150)
         #expect(metrics.hasData)
     }
 
@@ -63,9 +65,9 @@ import Testing
     @Test func funnelAndConversion() throws {
         let metrics = try metrics()
         #expect(metrics.funnel.map(\.label) == ["Impressions", "Product Page Views", "Downloads"])
-        #expect(metrics.funnel.map(\.value) == [4050, 340, 200])
-        #expect(abs(metrics.conversionRate - 200.0 / 4050) < 0.0001)
-        #expect(abs(metrics.pageConversionRate - 200.0 / 340) < 0.0001)
+        #expect(metrics.funnel.map(\.value) == [4050, 340, 150])
+        #expect(abs(metrics.conversionRate - 150.0 / 4050) < 0.0001)
+        #expect(abs(metrics.pageConversionRate - 150.0 / 340) < 0.0001)
     }
 
     @Test func funnelSkipsPageViewsWhenThereAreNone() {

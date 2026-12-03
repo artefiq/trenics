@@ -15,6 +15,9 @@ struct AppDetailHeader: View {
                     .font(.title2.bold())
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
+                if account?.isDemo == true {
+                    DemoBadge()
+                }
                 // Real freshness rather than a fixed "just now" — the figures
                 // behind these cards are cached for the day, so claiming they
                 // were updated this second would be untrue most of the time.

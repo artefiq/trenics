@@ -22,6 +22,25 @@ struct APIAccount: Identifiable, Codable, Equatable, Hashable {
     }
 }
 
+// MARK: - Demo account
+
+extension APIAccount {
+    /// The read-only sample account behind demo mode. It has placeholder
+    /// credentials and is never written to the Keychain.
+    static let demo = APIAccount(
+        id: UUID(uuidString: "00000000-0000-0000-0000-0000000DE770")!,
+        label: "Demo", issuerId: "demo", keyId: "demo", privateKeyPEM: "demo"
+    )
+
+    var isDemo: Bool { id == Self.demo.id }
+
+    /// The client for this account: sample data for the demo, App Store
+    /// Connect for everything else.
+    func makeClient() -> any AppStoreConnectAPI {
+        isDemo ? DemoClient() : AppStoreConnectClient(account: self)
+    }
+}
+
 // MARK: - Secret storage
 
 /// Where private keys live. The app uses the Keychain; previews and tests use
@@ -85,6 +104,8 @@ final class AccountsStore: ObservableObject {
     enum Keys {
         static let accountList = "accounts_v2"
         static let selection = "selectedAccountId"
+        /// Whether the demo account is in the list. The account itself isn't stored.
+        static let demoActive = "demoActive"
         /// Before v2, every account (keys included) was one JSON blob in a
         /// single Keychain item.
         static let legacyBlob = "accounts_v1"
@@ -109,19 +130,44 @@ final class AccountsStore: ObservableObject {
 
         let loaded = Self.migrateIfNeeded(defaults: defaults, secrets: secrets)
             ?? Self.loadAccounts(defaults: defaults, secrets: secrets)
-        accounts = loaded
+        accounts = defaults.bool(forKey: Keys.demoActive) ? loaded + [.demo] : loaded
 
         if let idString = defaults.string(forKey: Keys.selection),
            let uuid = UUID(uuidString: idString),
-           loaded.contains(where: { $0.id == uuid }) {
+           accounts.contains(where: { $0.id == uuid }) {
             selectedAccountId = uuid
         } else {
-            selectedAccountId = loaded.first?.id
+            selectedAccountId = accounts.first?.id
         }
     }
 
     var selectedAccount: APIAccount? {
         accounts.first { $0.id == selectedAccountId }
+    }
+
+    var isDemoActive: Bool { accounts.contains(where: \.isDemo) }
+
+    // MARK: Demo
+
+    /// Adds the sample account and switches to it.
+    func startDemo() {
+        if !isDemoActive {
+            accounts.append(.demo)
+            defaults.set(true, forKey: Keys.demoActive)
+        }
+        selectedAccountId = APIAccount.demo.id
+    }
+
+    /// Removes the sample account and its cached data. With no real account
+    /// left, the app goes back to onboarding.
+    func leaveDemo() {
+        guard isDemoActive else { return }
+        accounts.removeAll(where: \.isDemo)
+        defaults.set(false, forKey: Keys.demoActive)
+        clearCache(for: APIAccount.demo.id)
+        if selectedAccountId == APIAccount.demo.id {
+            selectedAccountId = accounts.first?.id
+        }
     }
 
     // MARK: Changes
@@ -134,12 +180,15 @@ final class AccountsStore: ObservableObject {
         try secrets.save(account.privateKeyPEM, for: Keys.privateKey(account.id))
         accounts.append(account)
         persistList()
-        if selectedAccountId == nil {
+        // Adding a real key while trying the demo means "show me my apps now".
+        if selectedAccountId == nil || selectedAccount?.isDemo == true {
             selectedAccountId = account.id
         }
     }
 
     func updateAccount(_ account: APIAccount) throws {
+        // The demo account is read-only.
+        guard !account.isDemo else { return }
         guard let index = accounts.firstIndex(where: { $0.id == account.id }) else { return }
         let previous = accounts[index]
         if account.privateKeyPEM != previous.privateKeyPEM {
@@ -153,6 +202,7 @@ final class AccountsStore: ObservableObject {
     }
 
     func deleteAccount(_ account: APIAccount) throws {
+        guard !account.isDemo else { return leaveDemo() }
         try secrets.delete(Keys.privateKey(account.id))
         accounts.removeAll { $0.id == account.id }
         persistList()
@@ -163,13 +213,13 @@ final class AccountsStore: ObservableObject {
     }
 
     func makeClient(for account: APIAccount) -> any AppStoreConnectAPI {
-        AppStoreConnectClient(account: account)
+        account.makeClient()
     }
 
     // MARK: Persistence
 
     private func persistList() {
-        Self.writeList(accounts, to: defaults)
+        Self.writeList(accounts.filter { !$0.isDemo }, to: defaults)
     }
 
     private func clearCache(for id: UUID) {

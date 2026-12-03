@@ -108,10 +108,36 @@ nonisolated enum MetricExtractor {
             .map { $0 }
     }
 
+    /// Rows dated inside the range's current window: the same window
+    /// `periodTotals` calls "current", so a page's totals match its deltas.
+    /// Falls back to every row when none are dated or none fall inside, so
+    /// stale data still shows something.
+    static func rows(
+        _ rows: [[String]],
+        dateColumn: Int?,
+        within range: AnalyticsTimeRange,
+        now: Date = Date()
+    ) -> [[String]] {
+        guard let dateColumn else { return rows }
+        let dated = rows.compactMap { row in cell(row, dateColumn).flatMap(ASCDate.parse).map { (row, $0) } }
+        guard let latest = dated.map(\.1).max() else { return rows }
+        let end = min(latest.addingTimeInterval(86_400), now)
+        let start = end.addingTimeInterval(-Double(range.days) * 86_400)
+        let scoped = dated.filter { $0.1 >= start }.map(\.0)
+        return scoped.isEmpty ? rows : scoped
+    }
+
     /// Splits a series into the most recent `days` and the equal window before it.
+    ///
+    /// The windows end with the latest day that has data, not at `now`. Apple's
+    /// reports lag by at least a day, so counting back from `now` left the
+    /// current window a day short of the previous one and every comparison
+    /// about 1/7 too low.
     static func periodTotals(_ series: [TrendPoint], days: Int, now: Date = Date()) -> (current: Double, previous: Double) {
-        let currentStart = now.addingTimeInterval(-Double(days) * 86_400)
-        let previousStart = now.addingTimeInterval(-Double(days) * 2 * 86_400)
+        let latestDayEnd = series.map(\.date).max().map { $0.addingTimeInterval(86_400) } ?? now
+        let end = min(latestDayEnd, now)
+        let currentStart = end.addingTimeInterval(-Double(days) * 86_400)
+        let previousStart = end.addingTimeInterval(-Double(days) * 2 * 86_400)
         let current = series
             .filter { (point: TrendPoint) in point.date >= currentStart }
             .reduce(0) { $0 + $1.value }
