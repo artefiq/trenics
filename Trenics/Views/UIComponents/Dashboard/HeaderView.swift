@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct HeaderView: View {
-    let userName: String
+    let title: String
     let initials: String
     /// Must be the app's single store, not a fresh one. Creating one here gave
     /// ProfileView a different instance to mutate, so switching accounts there
@@ -18,7 +18,7 @@ struct HeaderView: View {
 
     var body: some View {
         HStack(spacing: 16) {
-            Text("Hello, \(userName)")
+            Text(title)
                 .font(.largeTitle)
                 .fontWeight(.bold)
             

@@ -8,40 +8,8 @@
 import SwiftUI
 internal import Combine
 
-// MARK: - VIEW MODEL
-class ProfileViewModel: ObservableObject {
-    @Published var userName: String = "Onlivit"
-    @Published var userInitials: String = "ON"
-    @Published var totalApps: Int = 3
-    
-    @Published var accounts: [AccountModel] = []
-    @Published var selectedAccountID: UUID?
-    
-    @Published var isDarkMode: Bool = false
-    
-    init() {
-        loadDummyData()
-    }
-    
-    private func loadDummyData() {
-        let account1 = AccountModel(initials: "ON", name: "Onlivit", appCount: 3, syncStatus: "Synced just now", avatarColor: Color("primaryPurple"))
-        let account2 = AccountModel(initials: "AL", name: "Aline", appCount: 10, syncStatus: "Synced 2 days ago", avatarColor: Color("primaryPurple"))
-        let account3 = AccountModel(initials: "AD", name: "Adi", appCount: 9, syncStatus: "Synced 5 days ago", avatarColor: Color("primaryPurple"))
-        
-        self.accounts = [account1, account2, account3]
-        self.selectedAccountID = account1.id
-    }
-    
-    func selectAccount(id: UUID) {
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-            selectedAccountID = id
-        }
-    }
-}
-
 // MARK: - MAIN VIEW
 struct ProfileView: View {
-    @StateObject private var viewModel = ProfileViewModel()
     @AppStorage("isDarkMode") private var isDarkMode = false
     @ObservedObject var accountsStore: AccountsStore
 
@@ -106,8 +74,8 @@ struct ProfileView: View {
 
                         ProfileHeaderInfoView(
                             initials: String(accountsStore.selectedAccount?.label.prefix(2) ?? "?"),
-                            name: accountsStore.selectedAccount?.label ?? "No Account",
-                            appCount: accountsStore.selectedAccount?.issuerId ?? "",
+                            name: accountsStore.selectedAccount?.label ?? "No account connected",
+                            subtitle: appCountText,
                             avatarColor: Color("primaryPurple")
                         )
 
@@ -188,7 +156,7 @@ struct ProfileView: View {
                         .buttonStyle(.plain)
                     }
                 } header: {
-                    Text("Login")
+                    Text("Sign In & Out")
                         .font(.title3)
                         .fontWeight(.bold)
                         .foregroundColor(.primary)
@@ -240,6 +208,14 @@ struct ProfileView: View {
             Text("Its API key will be removed from this device. You can add it again at any time.")
         }
         .onDisappear { bannerDismissTask?.cancel() }
+    }
+
+    /// "12 apps" once the dashboard has loaded the selected account's apps;
+    /// hidden until then rather than showing a placeholder.
+    private var appCountText: String? {
+        guard let id = accountsStore.selectedAccountId,
+              let count = accountsStore.appCounts[id] else { return nil }
+        return count == 1 ? "1 app" : "\(count) apps"
     }
 
     // MARK: Actions

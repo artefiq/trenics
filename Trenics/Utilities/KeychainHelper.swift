@@ -1,34 +1,7 @@
 import Foundation
-internal import Combine
 import Security
 
-final class CredentialsStore: ObservableObject {
-    @Published var issuerId: String {
-        didSet { UserDefaults.standard.set(issuerId, forKey: "issuerId") }
-    }
-    @Published var keyId: String {
-        didSet { UserDefaults.standard.set(keyId, forKey: "keyId") }
-    }
-    @Published var privateKeyPEM: String {
-        didSet { KeychainHelper.save(privateKeyPEM, service: "AppStoreStats", account: "p8key") }
-    }
-
-    init() {
-        issuerId = UserDefaults.standard.string(forKey: "issuerId") ?? ""
-        keyId = UserDefaults.standard.string(forKey: "keyId") ?? ""
-        privateKeyPEM = KeychainHelper.load(service: "AppStoreStats", account: "p8key") ?? ""
-    }
-
-    var isComplete: Bool {
-        !issuerId.isEmpty && !keyId.isEmpty && !privateKeyPEM.isEmpty
-    }
-
-    func makeClient() -> AppStoreConnectClient {
-        AppStoreConnectClient(issuerId: issuerId, keyId: keyId, privateKeyPEM: privateKeyPEM)
-    }
-}
-
-/// Stores the private key in the macOS Keychain rather than UserDefaults/plist.
+/// Reads and writes UTF-8 strings as generic-password items in the Keychain.
 enum KeychainHelper {
     static func save(_ value: String, service: String, account: String) {
         let data = Data(value.utf8)

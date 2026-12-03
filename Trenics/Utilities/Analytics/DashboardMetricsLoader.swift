@@ -17,17 +17,23 @@ enum DashboardMetricsLoader {
     /// Reviews come back newest first; two pages is plenty for an average.
     static let reviewPages = 2
 
+    /// The figures for one app, and when they were fetched from Apple.
+    struct Loaded: Sendable {
+        let metrics: AppDashboardMetrics
+        let fetchedAt: Date
+    }
+
     static func load(
         app: AppResource,
         account: APIAccount,
         forceRefresh: Bool = false,
         cache: AnalyticsCacheStore = .shared
-    ) async -> AppDashboardMetrics {
+    ) async -> Loaded {
         let key = "\(app.id)-dashboard-metrics"
         if !forceRefresh,
            let cached = await cache.load(AppDashboardMetrics.self, key: key),
            AnalyticsCacheStore.isFreshForToday(cached.fetchedAt) {
-            return cached.value
+            return Loaded(metrics: cached.value, fetchedAt: cached.fetchedAt)
         }
 
         let session = AnalyticsSession(app: app, account: account)
@@ -79,8 +85,8 @@ enum DashboardMetricsLoader {
             metrics.errorMessage = failures.first ?? "No data available for this app yet."
         }
 
-        await cache.save(metrics, key: key)
-        return metrics
+        let fetchedAt = await cache.save(metrics, key: key)
+        return Loaded(metrics: metrics, fetchedAt: fetchedAt)
     }
 
     // MARK: Per-metric fetches

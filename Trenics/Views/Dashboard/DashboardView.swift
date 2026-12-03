@@ -18,6 +18,9 @@ class DashboardViewModel: ObservableObject {
     /// Keyed by app id. Fills in progressively as each app's figures land.
     @Published private(set) var metricsByApp: [String: AppDashboardMetrics] = [:]
     @Published private(set) var isLoadingMetrics = false
+    /// When the oldest figure on screen was fetched from Apple. Cached figures
+    /// keep their original time, so this can be hours old after a relaunch.
+    @Published private(set) var oldestMetricsFetchedAt: Date?
 
     /// Two at a time: each app costs a full analytics pipeline walk, and a
     /// large account would otherwise open a dozen simultaneous downloads.
@@ -45,11 +48,12 @@ class DashboardViewModel: ObservableObject {
         metricsByApp[app.id]
     }
 
-    func loadApps(using store: AccountsStore) async {
+    func loadApps(using store: AccountsStore, forceRefresh: Bool = false) async {
         metricsTask?.cancel()
         guard let account = store.selectedAccount else {
             apps = []
             metricsByApp = [:]
+            oldestMetricsFetchedAt = nil
             appsErrorMessage = nil
             return
         }
@@ -59,36 +63,42 @@ class DashboardViewModel: ObservableObject {
         do {
             let fetched = try await store.makeClient(for: account).fetchAllApps()
             apps = fetched.map(AppItemModel.init(app:))
+            store.appCounts[account.id] = fetched.count
             metricsByApp = [:]
-            startLoadingMetrics(for: fetched, account: account)
+            oldestMetricsFetchedAt = nil
+            startLoadingMetrics(for: fetched, account: account, forceRefresh: forceRefresh)
         } catch {
             appsErrorMessage = error.localizedDescription
             apps = []
             metricsByApp = [:]
+            oldestMetricsFetchedAt = nil
         }
     }
 
+    /// Pull-to-refresh and "Try Again": skips today's cache so the figures
+    /// really are new.
     func refresh(using store: AccountsStore) async {
-        await loadApps(using: store)
+        await loadApps(using: store, forceRefresh: true)
     }
 
     /// Runs in the background so the app list renders immediately; each card
     /// fills in as its own figures arrive.
-    private func startLoadingMetrics(for apps: [AppResource], account: APIAccount) {
+    private func startLoadingMetrics(for apps: [AppResource], account: APIAccount, forceRefresh: Bool) {
         guard !apps.isEmpty else { return }
         isLoadingMetrics = true
         metricsTask = Task { [concurrentMetricLoads] in
             for chunk in apps.chunked(into: concurrentMetricLoads) {
                 if Task.isCancelled { break }
-                await withTaskGroup(of: AppDashboardMetrics.self) { group in
+                await withTaskGroup(of: DashboardMetricsLoader.Loaded.self) { group in
                     for app in chunk {
                         group.addTask {
-                            await DashboardMetricsLoader.load(app: app, account: account)
+                            await DashboardMetricsLoader.load(app: app, account: account, forceRefresh: forceRefresh)
                         }
                     }
                     for await result in group {
                         if Task.isCancelled { break }
-                        metricsByApp[result.id] = result
+                        metricsByApp[result.metrics.id] = result.metrics
+                        oldestMetricsFetchedAt = min(oldestMetricsFetchedAt ?? result.fetchedAt, result.fetchedAt)
                     }
                 }
             }
@@ -107,7 +117,7 @@ struct DashboardView: View {
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 20) {
                         HeaderView(
-                            userName: accountsStore.selectedAccount?.label ?? "No Account",
+                            title: accountsStore.selectedAccount.map { "Hello, \($0.label)" } ?? "Welcome",
                             initials: String(accountsStore.selectedAccount?.label.prefix(2) ?? "?"),
                             accountsStore: accountsStore
                         )
@@ -122,7 +132,7 @@ struct DashboardView: View {
                             if !viewModel.apps.isEmpty {
                                 Text(viewModel.isLoadingMetrics
                                      ? "Loading metrics \(viewModel.loadedMetricsCount) of \(viewModel.apps.count)"
-                                     : "Updated just now")
+                                     : updatedText)
                                     .font(.subheadline)
                                     .foregroundColor(.secondary)
                             }
@@ -140,6 +150,14 @@ struct DashboardView: View {
                 await viewModel.refresh(using: accountsStore)
             }
         }
+    }
+
+    private var updatedText: String {
+        guard let fetchedAt = viewModel.oldestMetricsFetchedAt else { return "" }
+        if Date().timeIntervalSince(fetchedAt) < 60 { return "Updated just now" }
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .full
+        return "Updated \(formatter.localizedString(for: fetchedAt, relativeTo: Date()))"
     }
 
     // MARK: Sections
