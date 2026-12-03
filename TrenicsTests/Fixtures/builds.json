@@ -1,0 +1,17 @@
+{
+  "data": [
+    {
+      "type": "builds",
+      "id": "b1",
+      "attributes": {
+        "version": "42",
+        "uploadedDate": "2026-11-01T12:00:00-07:00",
+        "iconAssetToken": {
+          "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple/v4/ab/cd/icon.png/{w}x{h}{c}.{f}",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    }
+  ]
+}

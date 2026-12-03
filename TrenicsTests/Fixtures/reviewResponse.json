@@ -1,0 +1,11 @@
+{
+  "data": {
+    "type": "customerReviewResponses",
+    "id": "resp1",
+    "attributes": {
+      "responseBody": "Thanks! A fix for sync is in 2.1.",
+      "lastModifiedDate": "2026-11-21T10:00:00-08:00",
+      "state": "PUBLISHED"
+    }
+  }
+}
