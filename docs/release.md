@@ -8,7 +8,9 @@ What to fill in on App Store Connect, and the steps for each upload. Version 1.0
 |---|---|
 | Name | Trenics |
 | Category | Productivity |
-| Privacy Policy URL | `https://artefiq.github.io/trenics/privacy/` (from [privacy.md](privacy.md), once GitHub Pages is on) |
+| Privacy Policy URL | `https://trenics-website.vercel.app/privacy` |
+| Support URL | `https://trenics-website.vercel.app/support` |
+| Marketing URL | `https://trenics-website.vercel.app` |
 | Age rating | 4+ (no objectionable content) |
 
 ## App Privacy ("nutrition label")
