@@ -197,5 +197,5 @@ Then add the PR 2 storage tests from the test plan.
 |---|---|---|
 | Q8 | ~~Delete `AllAppsListView`, `AppListRowView`, `AccountsListView` and `AccountEditView`?~~ **Decided 2026-12-03: delete all four.** The old form's privacy note and its edit-mode title move into `CredentialsView`. | Done in step 1 |
 | Q9 | ~~Approve [test-plan.md](test-plan.md): the seams, the 80% coverage bar, and the PR order~~ **Decided 2026-12-03: approved, with the bar lowered to 70% and the CI line removed.** Tests run locally. | Done |
-| Q29 | TestFlight beta before submitting (proposed: one week of internal testing by Taufiq and Ryan) | Later |
-| Q30 | App Store screenshots from demo mode on the 6.9" simulator: dashboard, impressions drop with the AI insight, review themes, retention, onboarding | After all the polishing is done |
+| Q29 | ~~TestFlight beta before submitting (proposed: one week of internal testing by Taufiq and Ryan)~~ **Decided 2026-12-14: no beta. 1.0 goes straight to App Review.** | Done |
+| Q30 | ~~App Store screenshots from demo mode on the 6.9" simulator: dashboard, impressions drop with the AI insight, review themes, retention, onboarding~~ **Done 2026-12-14:** 8 screenshots at 1320×2868 and a 30 s preview, made from sample data. They live in the `trenics-motion-video` project; see "Screenshots and preview" in [release.md](release.md). | Done |
