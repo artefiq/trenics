@@ -8,7 +8,9 @@ What to fill in on App Store Connect, and the steps for each upload. Version 1.0
 |---|---|
 | Name | Trenics |
 | Category | Productivity |
-| Privacy Policy URL | `https://artefiq.github.io/trenics/privacy/` (from [privacy.md](privacy.md), once GitHub Pages is on) |
+| Privacy Policy URL | `https://trenics-website.vercel.app/privacy` |
+| Support URL | `https://trenics-website.vercel.app/support` |
+| Marketing URL | `https://trenics-website.vercel.app` |
 | Age rating | 4+ (no objectionable content) |
 
 ## App Privacy ("nutrition label")
@@ -46,6 +48,12 @@ Paste this into **App Review Information → Notes**:
 > AI summaries need a device with Apple Intelligence turned on. On other devices the numbers still show, with a short note in place of the summary.
 
 Leave **Sign-in required** unchecked: there's no Trenics account, and the demo covers the whole app.
+
+## Screenshots and preview
+
+Eight 6.9" screenshots (1320 × 2868) and a 30 s app preview, made from sample-data captures in the iPhone 17 Pro simulator. The Remotion project that frames them is kept outside this repo, in `trenics-adds/trenics-motion-video`; its `appstore/NOTES.md` has the upload order, the poster frame and how to re-render.
+
+AI insights and translation don't run in the Simulator, so the AI and translation shots are captured with the debug-only launch argument `-templateInsights YES`. It makes the insight cards, the review themes and the translate button use hand-written text for the sample apps (`Utilities/Demo/TemplateInsights.swift`), so every take is the same. It is compiled out of Release builds.
 
 ## Versions and builds
 

@@ -114,9 +114,10 @@ Trenics/
     ├── Dashboard/
     ├── AppStats/           # per-app hub and the Impressions, Retention and Reviews pages
     ├── Profile/
+    ├── Layouts/            # the textured background behind the screens
     └── UIComponents/       # shared components, grouped by screen
 TrenicsTests/               # Swift Testing suites, with recorded API fixtures
-docs/                       # code tour, privacy policy, release checklist
+docs/                       # code tour, test plan, privacy policy, release checklist
 ```
 
 [docs/code-tour.md](docs/code-tour.md) walks through every screen and the conventions for strings and accessibility.
@@ -133,7 +134,7 @@ The tests use Swift Testing and never touch the network: API calls are answered 
 
 ## Privacy
 
-Trenics collects no data. Keys stay in the Keychain, AI runs on the device, and the only server it talks to is Apple's. See the [privacy policy](docs/privacy.md). [docs/release.md](docs/release.md) has the App Store privacy answers and the release checklist.
+Trenics collects no data. Keys stay in the Keychain, AI runs on the device, and the only server it talks to is Apple's. See the [privacy policy](https://trenics-website.vercel.app/privacy) (source: [docs/privacy.md](docs/privacy.md)). [docs/release.md](docs/release.md) has the App Store privacy answers and the release checklist.
 
 ## Team
 
