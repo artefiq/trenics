@@ -47,6 +47,12 @@ Paste this into **App Review Information → Notes**:
 
 Leave **Sign-in required** unchecked: there's no Trenics account, and the demo covers the whole app.
 
+## Screenshots and preview
+
+Eight 6.9" screenshots (1320 × 2868) and a 30 s app preview, made from sample-data captures in the iPhone 17 Pro simulator. The Remotion project that frames them is kept outside this repo, in `trenics-adds/trenics-motion-video`; its `appstore/NOTES.md` has the upload order, the poster frame and how to re-render.
+
+AI insights and translation don't run in the Simulator, so the AI and translation shots are captured with the debug-only launch argument `-templateInsights YES`. It makes the insight cards, the review themes and the translate button use hand-written text for the sample apps (`Utilities/Demo/TemplateInsights.swift`), so every take is the same. It is compiled out of Release builds.
+
 ## Versions and builds
 
 - **Version** (`MARKETING_VERSION`) is **1.0** for the first release.
