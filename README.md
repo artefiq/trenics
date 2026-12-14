@@ -140,9 +140,13 @@ Trenics collects no data. Keys stay in the Keychain, AI runs on the device, and 
 
 - **Ahmad Taufiq Hidayat** ([@artefiq](https://github.com/artefiq)): dashboard, profile, app list, UI polish
 - **Ida Bagus Putu Ryan Paramasatya Putra** ([@GustuRyan](https://github.com/GustuRyan)): App Store Connect analytics, on-device AI insights, credentials and multiple accounts
+- **Agatha Paskaline** (Aline): design lead
+- **Adi Artha Wibawa**: UI/UX design
+
+Trenics is published on the App Store by Ahmad Taufiq Hidayat.
 
 ## License
 
-Copyright © 2026 Ahmad Taufiq Hidayat, Ida Bagus Putu Ryan Paramasatya Putra. All rights reserved.
+Copyright © 2026 Ahmad Taufiq Hidayat, Ida Bagus Putu Ryan Paramasatya Putra, Agatha Paskaline, Adi Artha Wibawa. All rights reserved.
 
 No part of this code may be copied, modified, or distributed without written permission from the copyright holders.
