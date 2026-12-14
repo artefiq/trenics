@@ -1,11 +1,8 @@
----
-title: Trenics Privacy Policy
-permalink: /privacy/
----
-
 # Trenics Privacy Policy
 
-*Last updated: 3 December 2026*
+> The published copy is at [trenics-website.vercel.app/privacy](https://trenics-website.vercel.app/privacy), from `src/app/privacy/page.tsx` in `artefiq/trenics-website`. Change both together.
+
+*Last updated: 14 December 2026*
 
 Trenics shows your own App Store Connect numbers on your iPhone. It is built so that your data stays with you: we, the developers, never receive any of it.
 
@@ -18,7 +15,7 @@ Nothing. Trenics has no account system, no analytics, no advertising and no trac
 To work, Trenics keeps the following on your iPhone only:
 
 - **Your App Store Connect API key.** The private key is stored in the iOS Keychain, readable only by Trenics on this device. It is not synced through iCloud and does not move to a new phone through a backup. The Issuer ID, Key ID and the label you give the account are kept in the app's settings.
-- **Your App Store data.** Reports, reviews and app icons fetched from Apple are cached on the device so the app doesn't download them again every time you open it. Cached reports are kept for a day and icons for a week.
+- **Your App Store data.** Reports, reviews and app icons fetched from Apple are cached on the device so the app doesn't download them again every time you open it. Reports are fetched again after a day and icons after a week, and anything not used for 30 days is deleted when the app opens.
 - **Your preferences**, such as dark mode.
 
 Deleting an account in Trenics removes its key and settings. Deleting the app removes everything.
@@ -35,9 +32,13 @@ Summaries, suggested actions and review themes are generated **on your device** 
 
 "Try with sample data" uses made-up apps built into Trenics. It never contacts App Store Connect.
 
+## Crash reports and beta testing
+
+You may choose, in your iPhone's settings, to share crash and usage data with app developers through Apple. That data is anonymous and comes to us only through Apple. If you test a beta of Trenics through Apple's TestFlight, Apple may share with us crash reports, your device model and iOS version, any feedback you send, and the name and email address you use for TestFlight. We use this only to fix problems and improve the app, and you can ask us to delete it.
+
 ## Children
 
-Trenics is a tool for App Store developers and is not directed at children.
+Trenics is rated 4+ on the App Store. It is a tool for App Store developers and is not directed at children. It does not collect personal information from anyone, including children.
 
 ## Changes
 
@@ -45,4 +46,4 @@ If this policy changes, the new version will be published on this page with a ne
 
 ## Contact
 
-Questions about this policy: open an issue at [github.com/artefiq/trenics/issues](https://github.com/artefiq/trenics/issues).
+Questions about this policy: email [trenics.app@gmail.com](mailto:trenics.app@gmail.com).
