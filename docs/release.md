@@ -55,6 +55,18 @@ Eight 6.9" screenshots (1320 × 2868) and a 30 s app preview, made from sample-d
 
 AI insights and translation don't run in the Simulator, so the AI and translation shots are captured with the debug-only launch argument `-templateInsights YES`. It makes the insight cards, the review themes and the translate button use hand-written text for the sample apps (`Utilities/Demo/TemplateInsights.swift`), so every take is the same. It is compiled out of Release builds.
 
+## TestFlight public beta
+
+Trenics opens as a public TestFlight beta before it goes to the App Store (Q29). The same build can be submitted for App Store review afterwards.
+
+1. Upload a build (see "Versions and builds"). It appears under **TestFlight** once processing finishes.
+2. **TestFlight → Test Information**: fill in the beta app description, feedback email `trenics.app@gmail.com`, Marketing URL `https://trenics-website.vercel.app` and Privacy Policy URL `https://trenics-website.vercel.app/privacy`. Under **Beta App Review Information**, paste the App Review notes above and leave **Sign-in required** unchecked.
+3. **External Testing → +**: create a group (e.g. "Public beta") and add the build. Fill in **What to Test**. The first build of a version goes through Beta App Review, which usually takes about a day.
+4. Once approved, open the group and **Enable Public Link**. Optionally set a tester limit.
+5. On the website, set `ctaKind` to `"testflight"` and `ctaUrl` to the public link (`src/site.config.ts` in `artefiq/trenics-website`). The button then says "Join the beta on TestFlight".
+
+Every new build needs a higher build number. Builds expire after 90 days. When the beta is over, submit the last tested build for App Store review, and switch the website to the App Store link on launch day.
+
 ## Versions and builds
 
 - **Version** (`MARKETING_VERSION`) is **1.0** for the first release.
