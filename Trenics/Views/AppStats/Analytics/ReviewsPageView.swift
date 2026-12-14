@@ -104,6 +104,13 @@ struct ReviewsPageView: View {
             translation.showTranslation()
             return
         }
+        #if DEBUG
+        // Screenshots: the Translation framework doesn't run in the Simulator.
+        if TemplateInsights.isOn {
+            translation.finish(with: TemplateInsights.translations(for: items))
+            return
+        }
+        #endif
         #if canImport(Translation)
         translation.beginTranslating()
         // A fresh configuration each time, otherwise an unchanged value would

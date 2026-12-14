@@ -12,6 +12,9 @@ actor InsightGenerator {
     private let maxReviewCharacters = 280
 
     var availability: InsightAvailability {
+        #if DEBUG
+        if TemplateInsights.isOn { return .available }
+        #endif
         #if canImport(FoundationModels)
         switch SystemLanguageModel.default.availability {
         case .available:
@@ -29,6 +32,9 @@ actor InsightGenerator {
     // MARK: Summary & suggestion
 
     func summary(instructions: String, facts: String) async -> InsightSummary? {
+        #if DEBUG
+        if TemplateInsights.isOn { return TemplateInsights.summary(instructions: instructions, facts: facts) }
+        #endif
         #if canImport(FoundationModels)
         guard availability.isAvailable else { return nil }
         do {
@@ -52,6 +58,9 @@ actor InsightGenerator {
     }
 
     func suggestion(instructions: String, facts: String) async -> InsightSuggestion? {
+        #if DEBUG
+        if TemplateInsights.isOn { return nil }
+        #endif
         #if canImport(FoundationModels)
         guard availability.isAvailable else { return nil }
         do {
@@ -79,6 +88,9 @@ actor InsightGenerator {
     /// The analytics pages render these as numbered, expandable lists, so the
     /// model is asked for structure rather than prose.
     func findings(instructions: String, facts: String) async -> [InsightFinding] {
+        #if DEBUG
+        if TemplateInsights.isOn { return TemplateInsights.findings(instructions: instructions, facts: facts) }
+        #endif
         #if canImport(FoundationModels)
         guard availability.isAvailable else { return [] }
         do {
@@ -103,6 +115,9 @@ actor InsightGenerator {
     }
 
     func actions(instructions: String, facts: String) async -> [InsightAction] {
+        #if DEBUG
+        if TemplateInsights.isOn { return TemplateInsights.actions(instructions: instructions, facts: facts) }
+        #endif
         #if canImport(FoundationModels)
         guard availability.isAvailable else { return [] }
         do {
@@ -128,6 +143,9 @@ actor InsightGenerator {
     /// "What does it mean?" rows. Returns free text rather than a @Generable
     /// struct because the caller renders it as a single paragraph.
     func explanation(instructions: String, facts: String) async -> String? {
+        #if DEBUG
+        if TemplateInsights.isOn { return nil }
+        #endif
         #if canImport(FoundationModels)
         guard availability.isAvailable else { return nil }
         do {
@@ -151,6 +169,9 @@ actor InsightGenerator {
     // MARK: Review themes
 
     func reviewThemes(from reviews: [CustomerReview]) async -> [ReviewThemeInsight] {
+        #if DEBUG
+        if TemplateInsights.isOn { return TemplateInsights.reviewThemes(from: reviews) }
+        #endif
         #if canImport(FoundationModels)
         guard availability.isAvailable else { return [] }
         let corpus = Self.corpus(
