@@ -7,7 +7,7 @@ What to fill in on App Store Connect, and the steps for each upload. Version 1.0
 | Field | Value |
 |---|---|
 | Name | Trenics |
-| Category | Productivity |
+| Category | Developer Tools (primary), Productivity (secondary) |
 | Privacy Policy URL | `https://trenics-website.vercel.app/privacy` |
 | Support URL | `https://trenics-website.vercel.app/support` |
 | Marketing URL | `https://trenics-website.vercel.app` |
