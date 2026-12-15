@@ -48,6 +48,8 @@ struct CredentialsView: View {
         !privateKeyPEM.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
+    @State private var trailingSafeArea: CGFloat = 0
+
     var body: some View {
         MainLayout {
             Form {
@@ -145,6 +147,11 @@ struct CredentialsView: View {
             }
             .scrollContentBackground(.hidden)
             .background(Color.clear)
+            // Where the safe area covers one side only (the status bar column
+            // on iPhone Duo), the inset grouped rows ran right up to it, with no
+            // margin. Add one on that side only, so iPhone stays as it was.
+            .safeAreaPadding(.trailing, trailingSafeArea > 0 ? 20 : 0)
+            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.trailing } action: { trailingSafeArea = $0 }
             .fileImporter(
                 isPresented: $isImporterPresented,
                 allowedContentTypes: [p8Type, .data, .text],
