@@ -69,9 +69,19 @@ Every new build needs a higher build number. Builds expire after 90 days. When t
 
 ## Versions and builds
 
-- **Version** (`MARKETING_VERSION`) is **1.0** for the first release.
+- **Version** (`MARKETING_VERSION`) is **1.0** for the first release. The next release is a new version in App Store Connect (**+ Version or Platform**): **1.0.1** for fixes, **1.1** for new features. Change `MARKETING_VERSION` to match.
 - **Build** (`CURRENT_PROJECT_VERSION`) must go up for every upload, including uploads that are rejected or only reach TestFlight. Bump it in both app configurations (Debug and Release) in the same commit as the release notes.
 - Archive from `main` with the **Release** configuration: Product → Archive, then Distribute App → App Store Connect.
+
+### Release history
+
+Add a row for every upload. The next upload must be build **7** or higher.
+
+| Version | Build | Commit | Uploaded | What happened |
+|---|---|---|---|---|
+| 1.0 | 4 | `f0c112e` | 14 Dec 2026 | Passed Beta App Review. First build of the public TestFlight beta |
+| 1.0 | 5 | `c67d537` | 15 Dec 2026 | TestFlight only. Same app code as build 4 |
+| 1.0 | 6 | `af4bc62` (tag `v1.0`) | 15 Dec 2026 | Adds the iPhone Duo margin fix on the credentials screen (#54). Submitted for review 15 Dec, approved 16 Dec after a 24-minute review, and **released on the App Store on 16 Dec 2026** |
 
 ## When Apple approves it
 
