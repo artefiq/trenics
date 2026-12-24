@@ -83,7 +83,7 @@ Add a row for every upload. The next upload must be build **9** or higher.
 | 1.0 | 5 | `c67d537` | 15 Dec 2026 | TestFlight only. Same app code as build 4 |
 | 1.0 | 6 | `af4bc62` (tag `v1.0`) | 15 Dec 2026 | Adds the iPhone Duo margin fix on the credentials screen (#54). Submitted for review 15 Dec, approved 16 Dec after a 24-minute review, and **released on the App Store on 16 Dec 2026** |
 | 1.0.1 | 7 | `b06fb6c` | 24 Dec 2026 | Accessibility fixes (#61). Uploaded, never submitted: replaced by build 8 |
-| 1.0.1 | 8 | `bc200d9` | 24 Dec 2026 | Build 7 plus better contrast on review filters and a shape for each sentiment (#63). Uploaded to App Store Connect, not submitted for review yet |
+| 1.0.1 | 8 | `bc200d9` (tag `v1.0.1`) | 24 Dec 2026 | Build 7 plus better contrast on review filters and a shape for each sentiment (#63). Submitted, approved and **released on the App Store on 24 Dec 2026** |
 
 ### What's New in 1.0.1
 
