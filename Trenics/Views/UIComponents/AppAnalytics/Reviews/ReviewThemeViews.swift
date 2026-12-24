@@ -12,10 +12,7 @@ struct ThemeTagsView: View {
                     selected = (selected == theme.theme) ? nil : theme.theme
                 } label: {
                     HStack(spacing: 5) {
-                        Circle()
-                            .fill(SentimentDonutView.color(for: theme.sentiment))
-                            .frame(width: 6, height: 6)
-                            .accessibilityHidden(true)
+                        SentimentMarker(sentiment: theme.sentiment)
                         Text(theme.theme)
                             .font(.caption.weight(selected == theme.theme ? .bold : .regular))
                         Text("\(theme.reviewCount)")
