@@ -2,7 +2,13 @@ import SwiftUI
 
 struct StarRatingView: View {
     let rating: Int
-    var size: CGFloat = 12
+    /// Follows Dynamic Type, so the stars keep pace with the text beside them.
+    @ScaledMetric private var size: CGFloat
+
+    init(rating: Int, size: CGFloat = 12) {
+        self.rating = rating
+        _size = ScaledMetric(wrappedValue: size, relativeTo: .caption)
+    }
 
     var body: some View {
         HStack(spacing: 1) {
@@ -11,7 +17,7 @@ struct StarRatingView: View {
                     .font(.system(size: size))
             }
         }
-        .foregroundStyle(.yellow)
+        .foregroundStyle(.starRating)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(rating) out of 5 stars")
     }
@@ -20,7 +26,8 @@ struct StarRatingView: View {
 struct RatingHistogramView: View {
     let buckets: [RatingBucket]
     @ScaledMetric(relativeTo: .caption) private var starColumn: CGFloat = 10
-    @ScaledMetric(relativeTo: .caption) private var countColumn: CGFloat = 40
+    @ScaledMetric(relativeTo: .caption) private var starSize: CGFloat = 9
+    @ScaledMetric(relativeTo: .caption) private var countColumn: CGFloat = 30
 
     private var total: Int { max(buckets.reduce(0) { $0 + $1.count }, 1) }
 
@@ -32,18 +39,18 @@ struct RatingHistogramView: View {
                         .font(.caption.monospacedDigit())
                         .frame(width: starColumn)
                     Image(systemName: "star.fill")
-                        .font(.system(size: 9))
-                        .foregroundStyle(.yellow)
+                        .font(.system(size: starSize))
+                        .foregroundStyle(.starRating)
                     ProgressView(value: Double(bucket.count) / Double(total))
                         .tint(Color("primaryPurple"))
                     Text("\(bucket.count)")
                         .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .frame(width: countColumn, alignment: .trailing)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(bucket.stars) stars")
-                .accessibilityValue("\(bucket.count) reviews")
+                .accessibilityLabel(CountText.stars(bucket.stars))
+                .accessibilityValue(CountText.reviews(bucket.count))
             }
         }
     }
@@ -67,6 +74,7 @@ struct SentimentDonutView: View {
             ZStack {
                 ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
                     Circle()
+                        .inset(by: 8)
                         .trim(from: segment.start, to: segment.end)
                         .stroke(segment.color, style: StrokeStyle(lineWidth: 16, lineCap: .butt))
                         .rotationEffect(.degrees(-90))
@@ -74,16 +82,16 @@ struct SentimentDonutView: View {
                 VStack(spacing: 0) {
                     Text("\(Int(total))")
                         .font(.headline)
-                    Text("reviews")
+                    Text(Int(total) == 1 ? "review" : "reviews")
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 // Has to fit inside the ring.
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
-            .frame(width: 96, height: 96)
+            .frame(width: 112, height: 112)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(Int(total)) reviews")
+            .accessibilityLabel(CountText.reviews(Int(total)))
 
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(ReviewSentiment.allCases, id: \.self) { sentiment in
@@ -97,7 +105,9 @@ struct SentimentDonutView: View {
                         Text("\(counts[sentiment] ?? 0)")
                             .font(.caption.bold().monospacedDigit())
                     }
-                    .accessibilityElement(children: .combine)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(sentiment.displayName))
+                    .accessibilityValue(CountText.reviews(counts[sentiment] ?? 0))
                 }
             }
         }
@@ -105,11 +115,13 @@ struct SentimentDonutView: View {
 
     private var segments: [(start: Double, end: Double, color: Color)] {
         guard total > 0 else { return [] }
+        // A small gap, so neighbouring parts are told apart by more than colour.
+        let gap = counts.values.filter { $0 > 0 }.count > 1 ? 0.008 : 0
         var cursor = 0.0
         return ReviewSentiment.allCases.compactMap { sentiment in
             let share = Double(counts[sentiment] ?? 0) / total
             guard share > 0 else { return nil }
-            let segment = (start: cursor, end: cursor + share, color: Self.color(for: sentiment))
+            let segment = (start: cursor + gap / 2, end: cursor + max(share - gap / 2, gap), color: Self.color(for: sentiment))
             cursor += share
             return segment
         }
@@ -117,9 +129,9 @@ struct SentimentDonutView: View {
 
     static func color(for sentiment: ReviewSentiment) -> Color {
         switch sentiment {
-        case .positive: return .green
-        case .neutral: return .gray
-        case .negative: return .red
+        case .positive: return .sentimentPositive
+        case .neutral: return .sentimentNeutral
+        case .negative: return .sentimentNegative
         }
     }
 }

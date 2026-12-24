@@ -6,16 +6,30 @@ struct FunnelView: View {
     var body: some View {
         VStack(spacing: 0) {
             ForEach(Array(stages.enumerated()), id: \.element.id) { index, stage in
-                FunnelBar(
-                    stage: stage,
-                    widthFraction: fraction(for: stage),
-                    tint: tint(for: index)
-                )
-                if index < stages.count - 1 {
-                    ConversionConnector(rate: conversionRate(from: index))
+                VStack(spacing: 0) {
+                    FunnelBar(
+                        stage: stage,
+                        widthFraction: fraction(for: stage),
+                        tint: tint(for: index)
+                    )
+                    if index < stages.count - 1 {
+                        ConversionConnector(rate: conversionRate(from: index))
+                    }
                 }
+                // One stop per stage, so the conversion rate is never heard
+                // apart from the stage it belongs to.
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(stage.label)
+                .accessibilityValue(spokenValue(at: index))
             }
         }
+    }
+
+    /// "67.3K, 22.4% convert to Product Page Views", for VoiceOver.
+    func spokenValue(at index: Int) -> String {
+        let figure = stages[index].value.compactFormatted
+        guard let rate = conversionRate(from: index) else { return figure }
+        return String(localized: "\(figure), \(rate.percentFormatted) convert to \(stages[index + 1].label)")
     }
 
     private var peak: Double { stages.map(\.value).max() ?? 0 }
@@ -45,32 +59,37 @@ private struct FunnelBar: View {
     let stage: FunnelStage
     let widthFraction: Double
     let tint: Color
-    @ScaledMetric(relativeTo: .subheadline) private var barHeight: CGFloat = 44
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(tint.opacity(0.18))
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(tint)
-                    .frame(width: geo.size.width * widthFraction)
-                HStack {
-                    Text(stage.label)
-                        .font(.caption.bold())
-                        // A narrow fill can't contain the label, and white text
-                        // on the pale track is unreadable.
-                        .foregroundStyle(widthFraction > 0.45 ? Color.white : Color.primary)
-                        .padding(.leading, 12)
-                    Spacer()
-                    Text(stage.value.compactFormatted)
-                        .font(.subheadline.bold())
-                        .padding(.trailing, 12)
+        // The text sits above the bar, not on it: the fill can end anywhere
+        // under a label, and no single text colour reads on both halves.
+        VStack(alignment: .leading, spacing: 6) {
+            // Label and figure share a line normally, and stack at the
+            // accessibility sizes so neither is cut short.
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+            layout {
+                Text(stage.label)
+                    .font(.caption.bold())
+                if !dynamicTypeSize.isAccessibilitySize { Spacer() }
+                Text(stage.value.compactFormatted)
+                    .font(.subheadline.bold())
+            }
+            .fixedSize(horizontal: false, vertical: true)
+
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(tint.opacity(0.18))
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(tint)
+                        .frame(width: geo.size.width * widthFraction)
                 }
             }
+            .frame(height: 28)
         }
-        .frame(height: barHeight)
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -81,11 +100,10 @@ private struct ConversionConnector: View {
         HStack(spacing: 6) {
             Image(systemName: "arrow.down")
                 .font(.caption2)
-                .accessibilityHidden(true)
             Text(rate.map { "\($0.percentFormatted) convert" } ?? "—")
                 .font(.caption2.bold())
         }
-        .foregroundStyle(.secondary)
-        .padding(.vertical, 4)
+        .foregroundStyle(.textSecondary)
+        .padding(.vertical, 8)
     }
 }

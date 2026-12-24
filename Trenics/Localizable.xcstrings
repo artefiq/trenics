@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
     "%@ and %@" : {
       "localizations" : {
         "en" : {
@@ -14,46 +24,34 @@
     "%@ convert" : {
 
     },
-    "%@ crashes" : {
-
-    },
-    "%@ deletions" : {
-
-    },
-    "%@ downloads" : {
-
-    },
-    "%@ impressions" : {
-
-    },
     "%@ not available" : {
 
     },
-    "%@ out of 5, from %lld reviews" : {
+    "%@ out of 5, %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ out of 5, from %2$lld reviews"
+            "value" : "%1$@ out of 5, %2$@"
           }
         }
       }
     },
-    "%@ sessions" : {
+    "%@ out of 5, from %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ out of 5, from %2$@"
+          }
+        }
+      }
+    },
+    "%@ ready" : {
 
     },
     "%@ stars" : {
 
-    },
-    "%@ stars from %lld reviews" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ stars from %2$lld reviews"
-          }
-        }
-      }
     },
     "%@ still using the app" : {
 
@@ -68,12 +66,52 @@
         }
       }
     },
+    "%@, %@ convert to %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@ convert to %3$@"
+          }
+        }
+      }
+    },
     "%@, and %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@, and %2$@"
+          }
+        }
+      }
+    },
+    "%@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "%@: %@ on %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@ on %3$@."
+          }
+        }
+      }
+    },
+    "%@: from %@ on %@ to %@ on %@, highest %@ on %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: from %2$@ on %3$@ to %4$@ on %5$@, highest %6$@ on %7$@."
           }
         }
       }
@@ -93,6 +131,9 @@
           }
         }
       }
+    },
+    "%lld days" : {
+
     },
     "%lld of %lld metrics need attention this week. %@ are down." : {
       "localizations" : {
@@ -120,16 +161,6 @@
     "%lld reviews" : {
 
     },
-    "%lld reviews, %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld reviews, %2$@"
-          }
-        }
-      }
-    },
     "%lld stars" : {
 
     },
@@ -145,10 +176,13 @@
     "(%lld)" : {
 
     },
-    "0%" : {
+    "1 app" : {
 
     },
-    "1 app" : {
+    "1 review" : {
+
+    },
+    "1 star" : {
 
     },
     "A rating dip alongside a volume spike usually means a release regression" : {
@@ -273,13 +307,13 @@
     "Clear" : {
 
     },
+    "Clear filters" : {
+
+    },
     "Clear search" : {
 
     },
     "Click Generate, then download the key file" : {
-
-    },
-    "Click [here](https://appstoreconnect.apple.com/access/integrations/api). Sign in with the Apple ID that manages your app." : {
 
     },
     "Close" : {
@@ -423,6 +457,9 @@
     "Explained in" : {
 
     },
+    "Explanation ready" : {
+
+    },
     "Extracted on-device from your review text — tap one to filter" : {
 
     },
@@ -433,6 +470,9 @@
 
     },
     "Failed to sign the JWT." : {
+
+    },
+    "Fill in every field first" : {
 
     },
     "Finding what people keep mentioning…" : {
@@ -448,6 +488,9 @@
 
     },
     "Go to Users and Access" : {
+
+    },
+    "Go to [App Store Connect](https://appstoreconnect.apple.com/access/integrations/api). Sign in with the Apple ID that manages your app." : {
 
     },
     "HTTP %lld: %@" : {
@@ -496,6 +539,9 @@
     "Impressions and downloads over time" : {
 
     },
+    "Impressions loaded" : {
+
+    },
     "Impressions vs downloads" : {
 
     },
@@ -526,12 +572,12 @@
     "Key ID" : {
 
     },
-    "Keychain error %d: %@" : {
+    "Keychain error %@: %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Keychain error %1$d: %2$@"
+            "value" : "Keychain error %1$@: %2$@"
           }
         }
       }
@@ -684,6 +730,16 @@
     "Overview" : {
 
     },
+    "Overview: %@, average score %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Overview: %1$@, average score %2$@, %3$@"
+          }
+        }
+      }
+    },
     "Page %lld of %lld" : {
       "localizations" : {
         "en" : {
@@ -742,6 +798,9 @@
     "Retention curve" : {
 
     },
+    "Retention loaded" : {
+
+    },
     "Return here, paste the .p8 file contents into the Private Key field, and fill in the two IDs." : {
 
     },
@@ -749,6 +808,9 @@
 
     },
     "Reviews grouped by tone: four and five stars count as positive, three as neutral, and one or two as negative. The split matters more than the average — a mix of fives and ones averages the same as a pile of threes but means something very different." : {
+
+    },
+    "Reviews loaded" : {
 
     },
     "Role required: Admin" : {
@@ -798,6 +860,16 @@
     },
     "Spikes and dips lined up on one timeline" : {
 
+    },
+    "Step %lld: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$lld: %2$@"
+          }
+        }
+      }
     },
     "Still using the app" : {
 
@@ -916,6 +988,9 @@
     "Updated today at %@" : {
 
     },
+    "Updating" : {
+
+    },
     "Use the plus button above the key list. Give it a name — that's just for your own reference." : {
 
     },
@@ -961,6 +1036,9 @@
     "Your apps and stats have already switched." : {
 
     },
+    "Your apps are up to date" : {
+
+    },
     "Your response" : {
 
     },
@@ -997,6 +1075,9 @@
     "retention" : {
 
     },
+    "review" : {
+
+    },
     "reviews" : {
 
     },
@@ -1019,9 +1100,6 @@
 
     },
     "•" : {
-
-    },
-    "􀁜 How do I get my Private Key?" : {
 
     }
   },

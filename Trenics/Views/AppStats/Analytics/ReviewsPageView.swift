@@ -46,6 +46,11 @@ struct ReviewsPageView: View {
             .scrollContentBackground(.hidden)
             .task { await model.loadIfNeeded() }
             .refreshable { await model.refresh() }
+            .announcesLoading(
+                model.isLoading,
+                finished: "Reviews loaded",
+                error: model.loadError?.message
+            )
             .onChange(of: model.range) { _, _ in
                 model.rangeChanged()
             }

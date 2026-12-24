@@ -37,7 +37,7 @@ struct ProfileView: View {
 
                             Text("Add your first App Store Connect account to start viewing your app statistics.")
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.textSecondary)
                                 .multilineTextAlignment(.center)
                         }
                         .frame(maxWidth: .infinity)
@@ -158,12 +158,12 @@ struct ProfileView: View {
                                     Text(selected.isDemo ? "Leave Demo" : "Log Out")
                                         .font(.body)
                                         .fontWeight(.bold)
-                                        .foregroundColor(.red)
+                                        .foregroundColor(.negativeText)
                                     Text(selected.isDemo
                                          ? String(localized: "Remove the sample data")
                                          : selected.label.isEmpty ? String(localized: "Unnamed Account") : selected.label)
                                         .font(.caption)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(.textSecondary)
                                 }
 
                                 Spacer()
@@ -251,8 +251,10 @@ struct ProfileView: View {
 
     private var accountsHint: some View {
         Text("Tap to change")
+            // The rows already say what activating them does.
+            .accessibilityHidden(true)
             .font(.footnote)
-            .foregroundColor(.secondary)
+            .foregroundColor(.textSecondary)
     }
 
     private var appCountText: String? {
@@ -298,8 +300,9 @@ struct ProfileView: View {
         }
     }
 
-        private func showBanner(for name: String) {
+    private func showBanner(for name: String) {
         bannerDismissTask?.cancel()
+        Announce.post(String(localized: "Now using \(name)"))
         withAnimation(.easeOut(duration: 0.25)) { switchedToName = name }
         bannerDismissTask = Task {
             try? await Task.sleep(for: .seconds(2.5))

@@ -40,6 +40,11 @@ struct ImpressionsPageView: View {
             .scrollContentBackground(.hidden)
             .task { await model.loadIfNeeded() }
             .refreshable { await model.refresh() }
+            .announcesLoading(
+                model.isLoading,
+                finished: "Impressions loaded",
+                error: model.loadError?.message
+            )
             .onChange(of: model.range) { _, _ in
                 Task { await model.rangeChanged() }
             }

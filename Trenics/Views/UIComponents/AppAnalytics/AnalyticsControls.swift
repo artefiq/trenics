@@ -6,7 +6,9 @@ struct TimeRangePicker: View {
     var body: some View {
         Picker("Time range", selection: $range) {
             ForEach(AnalyticsTimeRange.allCases) { option in
-                Text(option.label).tag(option)
+                Text(option.label)
+                    .accessibilityLabel("\(option.days) days")
+                    .tag(option)
             }
         }
         .pickerStyle(.segmented)
@@ -20,7 +22,7 @@ struct LastUpdatedLabel: View {
         if let date {
             Text(Self.phrase(for: date))
                 .font(.caption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
     }
 
@@ -79,7 +81,8 @@ struct ErrorDetailsDisclosure: View {
                             .accessibilityHidden(true)
                     }
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
+                    .minimumHitArea()
                 }
                 .buttonStyle(.plain)
                 .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
@@ -87,7 +90,7 @@ struct ErrorDetailsDisclosure: View {
                 if isExpanded {
                     Text(details)
                         .font(.caption.monospaced())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .fixedSize(horizontal: false, vertical: true)
@@ -112,7 +115,7 @@ struct AnalyticsEmptyState: View {
                 .accessibilityAddTraits(.isHeader)
             Text(message)
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)

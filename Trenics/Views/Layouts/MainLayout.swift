@@ -21,6 +21,7 @@ struct MainLayout<Content: View>: View {
             VStack {
                 Image(.backgroundTexture)
                     .resizable()
+                    .accessibilityHidden(true)
                     .scaledToFit()
                     .frame(maxWidth: .infinity)
                     .ignoresSafeArea(edges: .top)

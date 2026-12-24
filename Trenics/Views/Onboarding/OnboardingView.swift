@@ -16,6 +16,7 @@ struct OnboardingView: View {
 
     @State private var page = 0
     @State private var isShowingCredentials = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let pages = OnboardingPage.all
     private var isLastPage: Bool { page == pages.count - 1 }
@@ -40,18 +41,21 @@ struct OnboardingView: View {
 
                     // Always laid out, so the button and dots don't jump when
                     // the last page appears.
-                    Button("Try with sample data") {
+                    Button {
                         accountsStore.startDemo()
+                    } label: {
+                        Text("Try with sample data")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.accentText)
+                            .minimumHitArea()
                     }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color("primaryPurple"))
-                    .padding(.top, 14)
+                    .padding(.top, 4)
                     .opacity(isLastPage ? 1 : 0)
                     .disabled(!isLastPage)
                     .accessibilityHidden(!isLastPage)
 
                     PageDots(count: pages.count, current: page)
-                        .padding(.top, 18)
+                        .padding(.top, 8)
                         .padding(.bottom, 24)
                 }
             }
@@ -61,9 +65,15 @@ struct OnboardingView: View {
         }
     }
 
+    /// The new page's copy, since focus stays on the button that turned it.
+    private func spokenPage(_ item: OnboardingPage) -> String {
+        [item.title, item.highlight, item.subtitle].map { String(localized: $0) }.joined(separator: " ")
+    }
+
     private func advance() {
         if page < pages.count - 1 {
-            withAnimation(.easeInOut(duration: 0.3)) { page += 1 }
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { page += 1 }
+            Announce.post(spokenPage(pages[page]))
         } else {
             isShowingCredentials = true
         }
@@ -122,6 +132,7 @@ private struct OnboardingPageView: View {
 
     @State private var hasAppeared = false
     @State private var isFloating = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -154,12 +165,12 @@ private struct OnboardingPageView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(maxWidth: 260, maxHeight: 300)
-                .scaleEffect(hasAppeared ? 1 : 0.72)
+                .scaleEffect(hasAppeared || reduceMotion ? 1 : 0.72)
                 .opacity(hasAppeared ? 1 : 0)
-                .rotationEffect(.degrees(hasAppeared ? 0 : -8))
+                .rotationEffect(.degrees(hasAppeared || reduceMotion ? 0 : -8))
                 // A slow drift once it has landed, so the illustration doesn't
                 // sit completely dead on the screen.
-                .offset(y: isFloating ? -8 : 8)
+                .offset(y: reduceMotion ? 0 : isFloating ? -8 : 8)
                 .animation(
                     .easeInOut(duration: 2.4).repeatForever(autoreverses: true),
                     value: isFloating
@@ -180,16 +191,19 @@ private struct OnboardingPageView: View {
                 .font(.title.bold())
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+                // Joined with a space; the line break on screen reads as one word.
+                .accessibilityLabel("\(String(localized: page.title)) \(String(localized: page.highlight))")
+                .accessibilityAddTraits(.isHeader)
 
             Text(page.subtitle)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 8)
         }
         .opacity(hasAppeared ? 1 : 0)
-        .offset(y: hasAppeared ? 0 : 16)
+        .offset(y: hasAppeared || reduceMotion ? 0 : 16)
     }
 
     /// Built as an AttributedString so the accent phrase can carry its own
@@ -208,6 +222,11 @@ private struct OnboardingPageView: View {
     }
 
     private func play() {
+        // Reduce Motion keeps the fade and drops everything that moves.
+        guard !reduceMotion else {
+            withAnimation(.easeInOut(duration: 0.25)) { hasAppeared = true }
+            return
+        }
         withAnimation(.spring(response: 0.65, dampingFraction: 0.62)) {
             hasAppeared = true
         }

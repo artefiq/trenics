@@ -34,7 +34,7 @@ struct AddAccountRowView: View {
 
                 Text("Add another account")
                     .font(.body)
-                    .foregroundColor(.blue)
+                    .foregroundColor(.linkText)
                     .bold()
 
                 Spacer()

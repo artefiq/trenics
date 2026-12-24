@@ -13,6 +13,7 @@ import SwiftUI
 /// on the page moves.
 struct AccountSwitchBanner: View {
     let accountName: String
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 10) {
@@ -27,7 +28,7 @@ struct AccountSwitchBanner: View {
                     .foregroundStyle(.primary)
                 Text("Your apps and stats have already switched.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             Spacer(minLength: 0)
         }
@@ -43,7 +44,7 @@ struct AccountSwitchBanner: View {
         )
         .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
         .padding(.horizontal, 16)
-        .transition(.move(edge: .top).combined(with: .opacity))
+        .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
         .accessibilityElement(children: .combine)
     }
 }

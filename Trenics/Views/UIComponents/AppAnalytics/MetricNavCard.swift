@@ -15,14 +15,14 @@ struct MetricNavCard: View {
                     .foregroundStyle(.primary)
                 Text(description)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .multilineTextAlignment(.leading)
             }
             Spacer(minLength: 8)
             Image(systemName: "chevron.right")
                 .font(.headline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.top, 4)
                 .accessibilityHidden(true)
         }

@@ -11,6 +11,7 @@ import UniformTypeIdentifiers
 struct CredentialsView: View {
     @ObservedObject var accountsStore: AccountsStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private let existingAccount: APIAccount?
 
@@ -58,41 +59,61 @@ struct CredentialsView: View {
                         Image(.appstoreLogo)
                             .resizable()
                             .frame(width: 64, height: 64)
+                            .accessibilityHidden(true)
 
                         Text(existingAccount == nil ? "Connect your App Store account" : "Edit account")
-                            .frame(width: 248)
                             .font(.title.bold())
+                            .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? nil : 248)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
                             .multilineTextAlignment(.center)
 
                         Text("We'll use this to read your own app's numbers. Nothing is shared publicly.")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                             .multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity)
                     .listRowBackground(Color.clear)
                 }
 
-                Section("Account Label") {
+                Section {
                     TextField(
                         "Label for this account",
-                        text: $label
+                        text: $label,
+                        prompt: Text("Label for this account").foregroundStyle(.textSecondary)
                     )
+                    // A placeholder isn't a name: it goes once there's text.
+                    .accessibilityLabel("Account Label")
+                } header: {
+                    sectionHeader("Account Label")
                 }
                 .listRowBackground(Color("cardBGColor"))
 
-                Section("Issuer ID") {
+                Section {
                     TextField(
                         "Issuer ID",
-                        text: $issuerId
+                        text: $issuerId,
+                        prompt: Text("Issuer ID").foregroundStyle(.textSecondary)
                     )
+                    .accessibilityLabel("Issuer ID")
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                } header: {
+                    sectionHeader("Issuer ID")
                 }
                 .listRowBackground(Color("cardBGColor"))
 
-                Section("Key ID") {
+                Section {
                     TextField(
                         "Key ID",
-                        text: $keyId
+                        text: $keyId,
+                        prompt: Text("Key ID").foregroundStyle(.textSecondary)
                     )
+                    .accessibilityLabel("Key ID")
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                } header: {
+                    sectionHeader("Key ID")
                 }
                 .listRowBackground(Color("cardBGColor"))
 
@@ -108,38 +129,44 @@ struct CredentialsView: View {
                         Button("Import .p8 File...") {
                             isImporterPresented = true
                         }
+                        .frame(minHeight: 44)
+                        .tint(.linkText)
                     }
                 } header: {
-                    Text("Private Key (.p8 contents)")
+                    sectionHeader("Private Key (.p8 contents)")
                 } footer: {
                     Text("The label is only for telling accounts apart in this app. It isn't sent to Apple. Your private key never leaves this device: it's stored in the Keychain and used only to sign requests to App Store Connect.")
+                        .foregroundStyle(.textSecondary)
                 }
                 .listRowBackground(Color("cardBGColor"))
 
                 if let statusMessage {
                     Text(statusMessage)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
 
                 if let errorMessage {
                     Text(errorMessage)
-                        .foregroundStyle(.red)
+                        .foregroundStyle(.negativeText)
                 }
 
                 Section {
                     VStack(spacing: 16) {
-                        Button("􀁜 How do I get my Private Key?") {
+                        Button {
                             // Was opening the file importer, which is the step
                             // *after* you already have a key.
                             isGuidePresented = true
+                        } label: {
+                            Label("How do I get my Private Key?", systemImage: "questionmark.square")
+                                .frame(minHeight: 44)
                         }
-                        // Without the inline symbol, which VoiceOver can't name.
-                        .accessibilityLabel("How do I get my Private Key?")
+                        .tint(.linkText)
 
                         PrimaryButton(title: "Save") {
                             save()
                         }
                         .disabled(!isValid)
+                        .accessibilityHint(isValid ? "" : String(localized: "Fill in every field first"))
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -166,6 +193,17 @@ struct CredentialsView: View {
         .dismissesKeyboardOnTap()
     }
 
+    private func sectionHeader(_ title: LocalizedStringResource) -> some View {
+        Text(title).foregroundStyle(.textSecondary)
+    }
+
+    /// Shows the message in the form and reads it out, since it appears away
+    /// from the button that caused it.
+    private func showError(_ message: String) {
+        errorMessage = message
+        Announce.post(message)
+    }
+
     private func save() {
         let account = APIAccount(
             id: existingAccount?.id ?? UUID(),
@@ -190,7 +228,7 @@ struct CredentialsView: View {
                 issuerId: account.issuerId, keyId: account.keyId, privateKeyPEM: account.privateKeyPEM
             )
         } catch {
-            errorMessage = UserFacingError.badKey
+            showError(UserFacingError.badKey)
             return
         }
 
@@ -202,9 +240,9 @@ struct CredentialsView: View {
             }
         } catch {
             // Nothing was saved, so stay on the form with the key still filled in.
-            errorMessage = String(
+            showError(String(
                 localized: "Couldn't save the key to the Keychain. Try again. (\(error.localizedDescription))"
-            )
+            ))
             return
         }
 
@@ -236,14 +274,16 @@ struct CredentialsView: View {
                 )
 
                 privateKeyPEM = content
-                statusMessage = String(localized: "Loaded key from \(url.lastPathComponent)")
+                let message = String(localized: "Loaded key from \(url.lastPathComponent)")
+                statusMessage = message
+                Announce.post(message)
 
             } catch {
-                errorMessage = String(localized: "Couldn't read that file: \(error.localizedDescription)")
+                showError(String(localized: "Couldn't read that file: \(error.localizedDescription)"))
             }
 
         case .failure(let error):
-            errorMessage = error.localizedDescription
+            showError(error.localizedDescription)
         }
     }
 }

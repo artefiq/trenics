@@ -14,7 +14,7 @@ struct BreakdownListView: View {
             .font(.subheadline.bold())
         Text(item.share(of: total).percentFormatted)
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.textSecondary)
             .frame(width: shareWidth, alignment: .trailing)
     }
 
@@ -22,7 +22,7 @@ struct BreakdownListView: View {
         if items.isEmpty {
             Text(emptyMessage)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         } else {
             VStack(spacing: 10) {
                 ForEach(items) { item in

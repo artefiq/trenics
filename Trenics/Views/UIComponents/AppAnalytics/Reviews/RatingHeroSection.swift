@@ -18,16 +18,16 @@ struct RatingHeroSection: View {
                         .minimumScaleFactor(0.6)
                         .lineLimit(1)
                     StarRatingView(rating: Int(metrics.average.rounded()), size: 14)
-                    Text("\(metrics.total) reviews")
+                    Text(CountText.reviews(metrics.total))
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                     if let delta = metrics.averageDelta {
                         HStack(spacing: 3) {
                             Image(systemName: delta.change >= 0 ? "arrow.up.right" : "arrow.down.right")
                             Text(delta.formatted)
                         }
                         .font(.caption2.bold())
-                        .foregroundStyle(delta.isPositive ? .green : .red)
+                        .foregroundStyle(delta.isPositive ? Color.positiveText : Color.negativeText)
                     }
                 }
                 .frame(width: dynamicTypeSize.isAccessibilitySize ? nil : 110)
@@ -59,7 +59,7 @@ struct RatingHeroSection: View {
 
     private var spokenAverage: String {
         let average = String(format: "%.2f", metrics.average)
-        var text = String(localized: "\(average) out of 5, from \(metrics.total) reviews")
+        var text = String(localized: "\(average) out of 5, from \(CountText.reviews(metrics.total))")
         if let delta = metrics.averageDelta { text += ", " + delta.spokenDescription }
         return text
     }

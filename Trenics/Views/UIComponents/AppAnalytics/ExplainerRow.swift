@@ -11,7 +11,7 @@ struct ExplainerRow: View {
     @State private var isGenerating = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 4) {
             Button {
                 withAnimation(.easeInOut(duration: 0.2)) { isExpanded.toggle() }
                 if isExpanded { Task { await generateIfNeeded() } }
@@ -26,11 +26,12 @@ struct ExplainerRow: View {
                         .foregroundStyle(.primary)
                     Image(systemName: "chevron.up")
                         .font(.caption2.bold())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .rotationEffect(.degrees(isExpanded ? 0 : 180))
                         .accessibilityHidden(true)
                     Spacer(minLength: 0)
                 }
+                .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -44,7 +45,7 @@ struct ExplainerRow: View {
                         // Generated text is shown as is; only the fallback is app copy.
                         (generated.map { Text($0) } ?? Text(fallback))
                             .font(.callout)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -73,5 +74,6 @@ struct ExplainerRow: View {
         // Records the input even when generation failed, so expanding again
         // doesn't retry endlessly against an unavailable model.
         generatedFrom = facts
+        if isExpanded { Announce.post(String(localized: "Explanation ready")) }
     }
 }
