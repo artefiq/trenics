@@ -73,6 +73,7 @@ struct ThemesAndReviewsSection: View {
                 if model.filter.isActive {
                     Button("Clear") { model.filter = ReviewFilter() }
                         .font(.caption)
+                        .tint(.linkText)
                         .minimumHitArea()
                         .accessibilityLabel("Clear filters")
                 }

@@ -6,6 +6,8 @@ struct FilterChip: View {
     /// What VoiceOver says when the label is a symbol, such as "5★".
     var spokenLabel: String?
     var tint: Color = .accentText
+    /// The selected label's colour, when `tint` is too light for small text.
+    var textTint: Color?
     let action: () -> Void
 
     var body: some View {
@@ -15,9 +17,9 @@ struct FilterChip: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .background(
-                    Capsule().fill(isSelected ? tint.opacity(0.2) : Color.secondary.opacity(0.1))
+                    Capsule().fill(isSelected ? tint.opacity(0.15) : Color.secondary.opacity(0.1))
                 )
-                .foregroundStyle(isSelected ? tint : Color.primary)
+                .foregroundStyle(isSelected ? (textTint ?? tint) : Color.primary)
                 .minimumHitArea()
         }
         .buttonStyle(.plain)

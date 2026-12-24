@@ -21,7 +21,8 @@ struct ReviewFilterBar: View {
                     FilterChip(
                         label: sentiment.displayName,
                         isSelected: filter.sentiment == sentiment,
-                        tint: SentimentDonutView.color(for: sentiment)
+                        tint: SentimentDonutView.color(for: sentiment),
+                        textTint: SentimentDonutView.textColor(for: sentiment)
                     ) {
                         filter.sentiment = filter.sentiment == sentiment ? nil : sentiment
                     }
