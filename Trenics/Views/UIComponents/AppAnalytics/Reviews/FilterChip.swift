@@ -3,7 +3,9 @@ import SwiftUI
 struct FilterChip: View {
     let label: LocalizedStringResource
     let isSelected: Bool
-    var tint: Color = Color("primaryPurple")
+    /// What VoiceOver says when the label is a symbol, such as "5★".
+    var spokenLabel: String?
+    var tint: Color = .accentText
     let action: () -> Void
 
     var body: some View {
@@ -16,8 +18,10 @@ struct FilterChip: View {
                     Capsule().fill(isSelected ? tint.opacity(0.2) : Color.secondary.opacity(0.1))
                 )
                 .foregroundStyle(isSelected ? tint : Color.primary)
+                .minimumHitArea()
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(spokenLabel ?? String(localized: label))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

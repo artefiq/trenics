@@ -32,12 +32,13 @@ struct DashboardView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Your Apps")
                                 .font(.title2.bold())
+                                .accessibilityAddTraits(.isHeader)
                             if !viewModel.apps.isEmpty {
                                 Text(viewModel.isLoadingMetrics
                                      ? String(localized: "Loading metrics \(viewModel.loadedMetricsCount) of \(viewModel.apps.count)")
                                      : updatedText)
                                     .font(.subheadline)
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(.textSecondary)
                             }
                         }
 
@@ -52,6 +53,11 @@ struct DashboardView: View {
             .refreshable {
                 await viewModel.refresh(using: accountsStore)
             }
+            .announcesLoading(
+                viewModel.isLoadingApps || viewModel.isLoadingMetrics,
+                finished: "Your apps are up to date",
+                error: viewModel.appsError?.message
+            )
         }
     }
 
@@ -169,10 +175,12 @@ struct DashboardEmptyState: View {
             Image(systemName: systemImage)
                 .font(.largeTitle)
                 .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
             Text(title).font(.headline)
+                .accessibilityAddTraits(.isHeader)
             Text(message)
                 .font(.footnote)
-                .foregroundColor(.secondary)
+                .foregroundColor(.textSecondary)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
@@ -189,17 +197,20 @@ struct ErrorStateView: View {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.largeTitle)
                 .foregroundStyle(.orange)
+                .accessibilityHidden(true)
             Text("Couldn't load your apps")
                 .font(.headline)
+                .accessibilityAddTraits(.isHeader)
             Text(error.message)
                 .font(.footnote)
-                .foregroundColor(.secondary)
+                .foregroundColor(.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             ErrorDetailsDisclosure(details: error.details, alignment: .center)
                 .padding(.horizontal, 24)
             Button("Try Again", action: retry)
                 .buttonStyle(.borderedProminent)
+                .controlSize(.large)
                 .tint(Color("primaryPurple"))
         }
         .frame(maxWidth: .infinity)

@@ -18,11 +18,11 @@ struct NeedsAttentionCard: View {
             HStack {
                 Text(eyebrow)
                     .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(.white)
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.subheadline.bold())
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(.white)
                     .accessibilityHidden(true)
             }
 
@@ -45,7 +45,7 @@ struct NeedsAttentionCard: View {
 
             Text(metrics.attentionSummary)
                 .font(.subheadline)
-                .foregroundStyle(.white.opacity(0.9))
+                .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -81,7 +81,7 @@ struct NeedsAttentionPlaceholder: View {
             }
             Text(message)
                 .font(.subheadline)
-                .foregroundStyle(.white.opacity(0.9))
+                .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }

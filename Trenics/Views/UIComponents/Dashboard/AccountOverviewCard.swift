@@ -25,17 +25,26 @@ struct AccountOverviewCard: View {
                 header
                 message("No reviews yet across your apps, so there's nothing to summarise.")
             } else {
-                // The part that's always visible is one VoiceOver stop that
-                // reads the totals and opens or closes the rest.
-                VStack(alignment: .leading, spacing: isExpanded ? 16 : 12) {
-                    header
-                    statRow
+                // The part that's always visible is one button that reads the
+                // totals and opens or closes the rest. Its touch area reaches
+                // the card's edges.
+                Button(action: toggle) {
+                    VStack(alignment: .leading, spacing: isExpanded ? 16 : 12) {
+                        header
+                        statRow
+                    }
+                    .padding(16)
+                    .contentShape(Rectangle())
                 }
-                .accessibilityElement(children: .combine)
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
                 .accessibilityAddTraits(.isButton)
+                .accessibilityLabel(spokenTotals)
                 .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
                 .accessibilityHint(isExpanded ? "Hides the summary" : "Shows the summary and standout apps")
                 .accessibilityAction { toggle() }
+                .accessibilitySortPriority(1)
+                .padding(-16)
                 if isExpanded {
                     Divider()
                     narrative
@@ -48,8 +57,7 @@ struct AccountOverviewCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .contentShape(Rectangle())
-        .onTapGesture(perform: toggle)
+        .accessibilityElement(children: .contain)
         .background(Color.cardBG)
         .clipShape(RoundedRectangle(cornerRadius: 24))
         .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 3)
@@ -58,6 +66,14 @@ struct AccountOverviewCard: View {
     private func toggle() {
         guard summary.hasData else { return }
         withAnimation(.snappy) { isExpanded.toggle() }
+    }
+
+    private var spokenTotals: String {
+        let apps = summary.appCount == 1
+            ? String(localized: "1 app") : String(localized: "\(summary.appCount) apps")
+        let average = String(format: "%.2f", summary.averageRating)
+        let reviews = CountText.reviews(summary.totalReviews)
+        return String(localized: "Overview: \(apps), average score \(average), \(reviews)")
     }
 
     // MARK: Pieces
@@ -76,7 +92,7 @@ struct AccountOverviewCard: View {
             if summary.hasData {
                 Image(systemName: "chevron.down")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .rotationEffect(.degrees(isExpanded ? 180 : 0))
                     .accessibilityHidden(true)
             }
@@ -125,7 +141,7 @@ struct AccountOverviewCard: View {
                 .lineLimit(1)
             Text(label)
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundColor(.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -148,7 +164,7 @@ struct AccountOverviewCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text(insight.detail)
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         } else {
@@ -156,7 +172,7 @@ struct AccountOverviewCard: View {
             // isn't available, so the card is never just numbers.
             Text(fallbackNarrative)
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundColor(.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -218,10 +234,10 @@ struct AccountOverviewCard: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(label)
                     .font(.caption2)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(.textSecondary)
                 Text(snapshot.appName)
                     .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
             }
 
             Spacer(minLength: 8)
@@ -230,8 +246,13 @@ struct AccountOverviewCard: View {
                 .font(.subheadline.bold().monospacedDigit())
             Text("(\(snapshot.reviewCount))")
                 .font(.caption2)
-                .foregroundColor(.secondary)
+                .foregroundColor(.textSecondary)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(String(localized: label)): \(snapshot.appName)"))
+        .accessibilityValue(
+            "\(String(format: "%.2f", snapshot.average)) out of 5, \(CountText.reviews(snapshot.reviewCount))"
+        )
     }
 
     @ViewBuilder
@@ -241,11 +262,11 @@ struct AccountOverviewCard: View {
             // star distribution, so the number is labelled for what it is.
             Text("Scores are averaged from written reviews, not the App Store's overall rating.")
                 .font(.caption2)
-                .foregroundColor(.secondary)
+                .foregroundColor(.textSecondary)
             if !summary.failedAppNames.isEmpty {
                 Text("Couldn't load reviews for \(summary.failedAppNames.joined(separator: ", ")).")
                     .font(.caption2)
-                    .foregroundColor(.orange)
+                    .foregroundColor(.warningText)
             }
             if insight != nil {
                 OnDeviceBadge()
@@ -257,7 +278,7 @@ struct AccountOverviewCard: View {
     private func message(_ text: String) -> some View {
         Text(text)
             .font(.subheadline)
-            .foregroundColor(.secondary)
+            .foregroundColor(.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }

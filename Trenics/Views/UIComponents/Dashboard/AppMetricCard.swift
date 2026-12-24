@@ -27,7 +27,7 @@ struct AppMetricCard: View {
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.right")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .accessibilityHidden(true)
             }
 
@@ -40,7 +40,7 @@ struct AppMetricCard: View {
                         .foregroundStyle(.orange)
                     Text(message)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .lineLimit(2)
                     Spacer(minLength: 0)
                 }
@@ -113,7 +113,9 @@ struct DeltaLabel: Equatable {
         let amount = String(format: "%.0f", abs(change) * 100)
         return DeltaLabel(
             text: String(format: "%@%.0f%%", change >= 0 ? "+" : "−", abs(change) * 100),
-            spoken: change >= 0 ? String(localized: "up \(amount) percent") : String(localized: "down \(amount) percent"),
+            spoken: Double(amount) == 0
+                ? String(localized: "no change")
+                : change >= 0 ? String(localized: "up \(amount) percent") : String(localized: "down \(amount) percent"),
             isPositive: change >= 0
         )
     }
@@ -122,7 +124,9 @@ struct DeltaLabel: Equatable {
         let amount = String(format: "%.0f", abs(change))
         return DeltaLabel(
             text: String(format: "%@%.0fpt", change >= 0 ? "+" : "−", abs(change)),
-            spoken: change >= 0 ? String(localized: "up \(amount) points") : String(localized: "down \(amount) points"),
+            spoken: Double(amount) == 0
+                ? String(localized: "no change")
+                : change >= 0 ? String(localized: "up \(amount) points") : String(localized: "down \(amount) points"),
             isPositive: change >= 0
         )
     }
@@ -131,7 +135,9 @@ struct DeltaLabel: Equatable {
         let amount = String(format: "%.1f", abs(change))
         return DeltaLabel(
             text: String(format: "%@%.1f", change >= 0 ? "+" : "−", abs(change)),
-            spoken: change >= 0 ? String(localized: "up \(amount) stars") : String(localized: "down \(amount) stars"),
+            spoken: Double(amount) == 0
+                ? String(localized: "no change")
+                : change >= 0 ? String(localized: "up \(amount) stars") : String(localized: "down \(amount) stars"),
             isPositive: change >= 0
         )
     }
@@ -159,19 +165,19 @@ private struct MetricColumn: View {
                     // A dash, not a zero — zero is a real value for these.
                     Text("—")
                         .scaledSystemFont(size: 19, relativeTo: .title3, weight: .bold, design: .rounded)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
 
                 if let delta {
                     Text(delta.text)
                         .font(.caption.bold())
-                        .foregroundStyle(delta.isPositive ? Color.green : Color.red)
+                        .foregroundStyle(delta.isPositive ? Color.positiveText : Color.negativeText)
                         .lineLimit(1)
                 }
             }
             Text(label)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -24,7 +24,8 @@ struct TranslateButton: View {
                         : Color.secondary.opacity(0.12)
                 )
             )
-            .foregroundStyle(isShowingTranslation ? Color("primaryPurple") : Color.secondary)
+            .foregroundStyle(isShowingTranslation ? Color("primaryPurple") : Color.textSecondary)
+            .minimumHitArea()
         }
         .buttonStyle(.plain)
         .disabled(isTranslating)
@@ -43,6 +44,6 @@ struct TranslatedBadge: View {
     var body: some View {
         Label("Translated to English", systemImage: "translate")
             .font(.caption2)
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(.textSecondary)
     }
 }

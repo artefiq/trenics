@@ -5,11 +5,12 @@ struct DemoBadge: View {
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: "sparkles")
+                .foregroundStyle(.orange)
             Text("Demo")
         }
         .font(.caption.bold())
         .lineLimit(1)
-        .foregroundStyle(.orange)
+        .foregroundStyle(.warningText)
         .padding(.horizontal, 8)
         .padding(.vertical, 3)
         .background(Capsule().fill(Color.orange.opacity(0.15)))

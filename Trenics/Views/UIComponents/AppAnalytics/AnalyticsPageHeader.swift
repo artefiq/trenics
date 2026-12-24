@@ -14,6 +14,7 @@ struct AnalyticsPageHeader: View {
                 Spacer()
                 if isLoading {
                     ProgressView().controlSize(.small)
+                        .accessibilityLabel("Updating")
                 }
             }
         }

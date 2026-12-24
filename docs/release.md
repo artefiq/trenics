@@ -69,7 +69,7 @@ Every new build needs a higher build number. Builds expire after 90 days. When t
 
 ## Versions and builds
 
-- **Version** (`MARKETING_VERSION`) is **1.0** for the first release. The next release is a new version in App Store Connect (**+ Version or Platform**): **1.0.1** for fixes, **1.1** for new features. Change `MARKETING_VERSION` to match.
+- **Version** (`MARKETING_VERSION`) was **1.0** for the first release and is now **1.0.1**. Each release is a new version in App Store Connect (**+ Version or Platform**): **1.0.1** for fixes, **1.1** for new features. Change `MARKETING_VERSION` to match.
 - **Build** (`CURRENT_PROJECT_VERSION`) must go up for every upload, including uploads that are rejected or only reach TestFlight. Bump it in both app configurations (Debug and Release) in the same commit as the release notes.
 - Archive from `main` with the **Release** configuration: Product → Archive, then Distribute App → App Store Connect.
 
@@ -82,6 +82,19 @@ Add a row for every upload. The next upload must be build **7** or higher.
 | 1.0 | 4 | `f0c112e` | 14 Dec 2026 | Passed Beta App Review. First build of the public TestFlight beta |
 | 1.0 | 5 | `c67d537` | 15 Dec 2026 | TestFlight only. Same app code as build 4 |
 | 1.0 | 6 | `af4bc62` (tag `v1.0`) | 15 Dec 2026 | Adds the iPhone Duo margin fix on the credentials screen (#54). Submitted for review 15 Dec, approved 16 Dec after a 24-minute review, and **released on the App Store on 16 Dec 2026** |
+
+### What's New in 1.0.1
+
+```text
+Trenics is now easier to read and easier to use with accessibility features.
+
+• Text is easier to read in light mode, and with Increase Contrast turned on
+• VoiceOver reads charts as short summaries and each review in one go
+• Layouts hold up better at the largest text sizes
+• With Reduce Motion on, onboarding stays still
+• Filters, translate and other small buttons are easier to tap
+• New colours for review sentiment, and clearer funnel labels
+```
 
 ## When Apple approves it
 

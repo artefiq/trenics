@@ -9,20 +9,26 @@ struct ReviewCard: View {
     var displayTitle: String?
     var displayBody: String?
     var isTranslated: Bool = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
+            // One line normally; stacked at the accessibility sizes, where the
+            // stars, country and date don't fit side by side.
+            let header = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                : AnyLayout(HStackLayout())
+            header {
                 StarRatingView(rating: review.attributes.rating)
                 if let territory = review.attributes.territory {
                     Text(territory)
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
-                Spacer()
+                if !dynamicTypeSize.isAccessibilitySize { Spacer() }
                 Text(Self.dateLabel(review.attributes.createdDate))
                     .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
 
             let title = displayTitle ?? review.attributes.title ?? ""
@@ -34,7 +40,7 @@ struct ReviewCard: View {
             if !body.isEmpty {
                 Text(body)
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if isTranslated {
@@ -43,7 +49,7 @@ struct ReviewCard: View {
             if let nickname = review.attributes.reviewerNickname {
                 Text("— \(nickname)")
                     .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.textSecondary)
             }
 
             responseFooter
@@ -53,6 +59,8 @@ struct ReviewCard: View {
         .background(Color.cardBG)
         .clipShape(RoundedRectangle(cornerRadius: 14))
         .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
+        // One VoiceOver stop per review: rating, country, date, text, response.
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder
@@ -60,15 +68,15 @@ struct ReviewCard: View {
         if isLoadingResponse {
             Label("Checking for a response…", systemImage: "ellipsis.bubble")
                 .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.textSecondary)
         } else if let body = response, !body.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
                 Label("Your response", systemImage: "arrowshape.turn.up.left.fill")
                     .font(.caption2.bold())
-                    .foregroundStyle(Color("primaryPurple"))
+                    .foregroundStyle(.accentText)
                 Text(body)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(10)
@@ -80,7 +88,7 @@ struct ReviewCard: View {
         } else {
             Label("Not answered", systemImage: "bubble.left")
                 .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.textSecondary)
         }
     }
 

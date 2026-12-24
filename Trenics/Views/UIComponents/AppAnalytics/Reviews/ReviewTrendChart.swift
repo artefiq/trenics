@@ -12,7 +12,6 @@ struct ReviewTrendChart: View {
                     y: .value("Reviews", point.count)
                 )
                 .foregroundStyle(Color.secondary.opacity(0.25))
-                .accessibilityHidden(true)
             }
             ForEach(points, id: \.date) { point in
                 LineMark(
@@ -22,8 +21,6 @@ struct ReviewTrendChart: View {
                 .foregroundStyle(Color("primaryPurple"))
                 .interpolationMethod(.monotone)
                 .symbol(.circle)
-                .accessibilityLabel(point.date.chartAccessibilityLabel)
-                .accessibilityValue(String(localized: "\(String(format: "%.1f", point.average)) stars from \(point.count) reviews"))
             }
         }
         .chartYScale(domain: 0...5)
@@ -33,15 +30,24 @@ struct ReviewTrendChart: View {
                 AxisValueLabel {
                     if let rating = value.as(Int.self) {
                         Text("\(rating)★")
+                            .foregroundStyle(.textSecondary)
                     }
                 }
             }
         }
+        .chartXAxis {
+            AxisMarks {
+                AxisGridLine()
+                AxisTick()
+                AxisValueLabel()
+                    .foregroundStyle(Color.textSecondary)
+            }
+        }
         .frame(height: 180)
         // Axis labels collide past this size; the data itself reaches VoiceOver
-        // through the per-point labels and the Audio Graph below.
+        // through the spoken summary and the Audio Graph below.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .accessibilityChartDescriptor(DateSeriesChartDescriptor(
+        .chartAccessibility(DateSeriesChartDescriptor(
             title: String(localized: "Average rating over time"),
             valueTitle: String(localized: "Average rating"),
             series: [.init(

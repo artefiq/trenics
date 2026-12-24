@@ -17,7 +17,7 @@ struct StatCard: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .lineLimit(1)
 
             Text(value)
@@ -32,25 +32,19 @@ struct StatCard: View {
                     Text(delta.formatted)
                         .font(.caption.bold())
                 }
-                .foregroundStyle(delta.isPositive ? Color.green : Color.red)
-            } else {
-                HStack(spacing: 3) {
-                    Image(systemName: "arrow.right")
-                        .font(.caption2.bold())
-                    Text("0%")
-                        .font(.caption.bold())
-                }
-                .foregroundStyle(Color.gray)
+                .foregroundStyle(delta.isPositive ? Color.positiveText : Color.negativeText)
             }
+            // No delta means there is nothing to compare with, which isn't the
+            // same as no change, so the card leaves the line out.
             if let caption {
                 Text(caption)
                     .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .lineLimit(1)
             }
         }
         .frame(width: width.map { $0 * widthScale }, alignment: .leading)
-        .frame(maxWidth: width == nil ? .infinity : nil, alignment: .leading)
+        .frame(maxWidth: width == nil ? .infinity : nil, maxHeight: .infinity, alignment: .topLeading)
         .padding(14)
         .background(Color.cardBG)
         .clipShape(RoundedRectangle(cornerRadius: 14))
@@ -62,7 +56,7 @@ struct StatCard: View {
 
     private var spokenValue: String {
         var parts = [value]
-        parts.append(delta?.spokenDescription ?? String(localized: "no change"))
+        if let delta { parts.append(delta.spokenDescription) }
         if let caption { parts.append(String(localized: caption)) }
         return parts.joined(separator: ", ")
     }
@@ -89,6 +83,8 @@ struct StatCardRow<Content: View>: View {
             HStack(spacing: 12) {
                 content
             }
+            // Every card as tall as the tallest, with or without a delta line.
+            .fixedSize(horizontal: false, vertical: true)
             .scrollTargetLayout()
             .padding(.horizontal, 20)
             .offset(x: nudge)

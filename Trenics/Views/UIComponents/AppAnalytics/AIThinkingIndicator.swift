@@ -72,7 +72,7 @@ struct AIThinkingRow: View {
             AIThinkingIndicator(style: style, size: 30)
             Text(text)
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             Spacer(minLength: 0)
         }
     }
@@ -89,7 +89,7 @@ struct AIThinkingBlock: View {
             AIThinkingIndicator(style: style, size: 76)
             Text(text)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
@@ -125,7 +125,7 @@ struct DataLoadingView: View {
             .accessibilityHidden(true)
             Text(text)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)

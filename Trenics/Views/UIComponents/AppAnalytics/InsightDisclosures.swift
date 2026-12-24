@@ -5,9 +5,12 @@ struct InsightDisclosure<Content: View>: View {
     let systemImage: String
     let tint: Color
     var startsExpanded: Bool = false
-    @ViewBuilder var content: Content
+    /// While true the open block shows a loader; VoiceOver hears when it ends.
+    var isLoading: Bool = false
 
     @State private var isExpanded: Bool?
+
+    @ViewBuilder var content: Content
 
     private var expanded: Bool { isExpanded ?? startsExpanded }
 
@@ -27,7 +30,7 @@ struct InsightDisclosure<Content: View>: View {
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.down")
                         .font(.caption.bold())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .rotationEffect(.degrees(expanded ? 180 : 0))
                         .accessibilityHidden(true)
                 }
@@ -48,6 +51,10 @@ struct InsightDisclosure<Content: View>: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .onChange(of: isLoading) { wasLoading, isLoading in
+            guard wasLoading, !isLoading, expanded else { return }
+            Announce.post(String(localized: "\(String(localized: title)) ready"))
+        }
         .background(RoundedRectangle(cornerRadius: 14).fill(tint.opacity(0.07)))
         .overlay(
             RoundedRectangle(cornerRadius: 14)
@@ -66,14 +73,15 @@ struct AISummaryDisclosure: View {
         InsightDisclosure(
             title: "Summary",
             systemImage: "wand.and.sparkles.inverse",
-            tint: Color("primaryPurple")
+            tint: Color("primaryPurple"),
+            isLoading: isLoading
         ) {
             if isLoading {
                 AIThinkingBlock(style: .insight, text: "Reading your numbers…")
             } else if findings.isEmpty {
                 (unavailableMessage.map { Text($0) } ?? Text("Not enough data to summarise this period yet."))
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 ForEach(Array(findings.enumerated()), id: \.element.id) { index, finding in
@@ -81,11 +89,11 @@ struct AISummaryDisclosure: View {
                     NumberedItem(index: index + 1, title: finding.title) {
                         ForEach(finding.points, id: \.self) { point in
                             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                Text("•").foregroundStyle(.secondary)
+                                Text("•").foregroundStyle(.textSecondary)
                                     .accessibilityHidden(true)
                                 Text(point)
                                     .font(.subheadline)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(.textSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
@@ -124,14 +132,15 @@ struct AINextStepDisclosure: View {
         InsightDisclosure(
             title: "Next Step",
             systemImage: "lightbulb.fill",
-            tint: .orange
+            tint: .orange,
+            isLoading: isLoading
         ) {
             if isLoading {
                 AIThinkingBlock(style: .action, text: "Working out what to do…")
             } else if actions.isEmpty {
                 Text("No recommendation for this period.")
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             } else {
                 ForEach(Array(actions.enumerated()), id: \.element.id) { index, action in
                     if index > 0 { Divider() }
@@ -142,11 +151,11 @@ struct AINextStepDisclosure: View {
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
                                 Text("•")
                                     .font(.caption.bold().monospacedDigit())
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(.textSecondary)
                                     .accessibilityHidden(true)
                                 Text(text)
                                     .font(.subheadline)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(.textSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }

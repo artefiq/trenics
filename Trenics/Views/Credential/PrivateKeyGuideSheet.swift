@@ -19,7 +19,7 @@ struct PrivateKeyGuideSheet: View {
 
     private let steps: [Step] = [
         Step(id: 1, title: "Open App Store Connect",
-             detail: "Click [here](https://appstoreconnect.apple.com/access/integrations/api). Sign in with the Apple ID that manages your app."),
+             detail: "Go to [App Store Connect](https://appstoreconnect.apple.com/access/integrations/api). Sign in with the Apple ID that manages your app."),
         Step(id: 2, title: "Go to Users and Access",
              detail: "It's in the menu at the top of the page."),
         Step(id: 3, title: "Open the Integrations tab",
@@ -80,11 +80,11 @@ struct PrivateKeyGuideSheet: View {
         VStack(alignment: .leading, spacing: 6) {
             Label("Role required: Admin", systemImage: "exclamationmark.circle")
                 .font(.subheadline.bold())
-                .foregroundStyle(.red)
+                .foregroundStyle(.negativeText)
 
             Text("You need to be the Account Holder, or already have the Admin role, to generate a key with the right access. Developer, App Manager and Marketing roles won't work here — Apple blocks them from this data. If you're not sure what role you have, ask whoever set up your App Store Connect account.")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -103,18 +103,22 @@ struct PrivateKeyGuideSheet: View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text("\(step.id).")
                 .font(.subheadline.bold().monospacedDigit())
-                .foregroundStyle(Color("primaryPurple"))
-                .frame(width: 20, alignment: .trailing)
+                .foregroundStyle(.accentText)
+                .fixedSize()
+                .frame(minWidth: 20, alignment: .trailing)
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(step.title)
                     .font(.subheadline.bold())
+                    .accessibilityLabel("Step \(step.id): \(String(localized: step.title))")
+                    .accessibilityAddTraits(.isHeader)
                     .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(step.detail)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .tint(.blue)
+                    .foregroundStyle(.textSecondary)
+                    .tint(.linkText)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -124,7 +128,7 @@ struct PrivateKeyGuideSheet: View {
     private func note(_ text: String) -> some View {
         Text(text)
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)

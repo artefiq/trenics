@@ -6,9 +6,9 @@ struct DashboardSearchBar: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .accessibilityHidden(true)
-            TextField("Search", text: $text)
+            TextField("Search", text: $text, prompt: Text("Search").foregroundStyle(.textSecondary))
                 .accessibilityLabel("Search apps")
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
@@ -18,9 +18,13 @@ struct DashboardSearchBar: View {
                     text = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
+                        .minimumHitArea()
                 }
                 .buttonStyle(.plain)
+                // The larger touch area sits in the bar's own padding.
+                .padding(.vertical, -14)
+                .padding(.trailing, -12)
                 .accessibilityLabel("Clear search")
             }
         }

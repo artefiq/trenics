@@ -10,15 +10,28 @@ struct CrashChart: View {
                 x: .value("Date", point.date),
                 y: .value("Crashes", point.value)
             )
-            .foregroundStyle(.red.opacity(0.7))
-            .accessibilityLabel(point.date.chartAccessibilityLabel)
-            .accessibilityValue(String(localized: "\(point.value.compactFormatted) crashes"))
+            .foregroundStyle(.red.opacity(0.75))
+        }
+        .chartYAxis {
+            AxisMarks {
+                AxisGridLine()
+                AxisValueLabel()
+                    .foregroundStyle(Color.textSecondary)
+            }
+        }
+        .chartXAxis {
+            AxisMarks {
+                AxisGridLine()
+                AxisTick()
+                AxisValueLabel()
+                    .foregroundStyle(Color.textSecondary)
+            }
         }
         .frame(height: 160)
         // Axis labels collide past this size; the data itself reaches VoiceOver
-        // through the per-point labels and the Audio Graph below.
+        // through the spoken summary and the Audio Graph below.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .accessibilityChartDescriptor(DateSeriesChartDescriptor(
+        .chartAccessibility(DateSeriesChartDescriptor(
             title: String(localized: "Crashes over time"),
             valueTitle: String(localized: "Crashes"),
             series: [.init(name: String(localized: "Crashes"), points: points)]
