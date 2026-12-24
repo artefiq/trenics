@@ -56,7 +56,7 @@ struct AccountRowView: View {
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
                             .background(
-                                Capsule().fill(Color("primaryPurple").opacity(0.15))
+                                Capsule().fill(Color("primaryPurple").opacity(0.1))
                             )
                             .fixedSize()
                     }

@@ -96,9 +96,7 @@ struct SentimentDonutView: View {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(ReviewSentiment.allCases, id: \.self) { sentiment in
                     HStack(spacing: 6) {
-                        Circle()
-                            .fill(Self.color(for: sentiment))
-                            .frame(width: 8, height: 8)
+                        SentimentMarker(sentiment: sentiment)
                         Text(sentiment.displayName)
                             .font(.caption)
                         Spacer()
@@ -127,11 +125,44 @@ struct SentimentDonutView: View {
         }
     }
 
+    /// The darker partner of `color(for:)`, for words written in that colour.
+    static func textColor(for sentiment: ReviewSentiment) -> Color {
+        switch sentiment {
+        case .positive: return .positiveText
+        case .neutral: return .textSecondary
+        case .negative: return .negativeText
+        }
+    }
+
     static func color(for sentiment: ReviewSentiment) -> Color {
         switch sentiment {
         case .positive: return .sentimentPositive
         case .neutral: return .sentimentNeutral
         case .negative: return .sentimentNegative
+        }
+    }
+}
+
+/// A small mark for a sentiment. Each has its own shape as well as its own
+/// colour, so they can be told apart without seeing the colour.
+struct SentimentMarker: View {
+    let sentiment: ReviewSentiment
+    @ScaledMetric(relativeTo: .caption) private var size: CGFloat = 8
+
+    var body: some View {
+        Image(systemName: symbol)
+            .resizable()
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .foregroundStyle(SentimentDonutView.color(for: sentiment))
+            .accessibilityHidden(true)
+    }
+
+    private var symbol: String {
+        switch sentiment {
+        case .positive: "arrowtriangle.up.fill"
+        case .neutral: "circle.fill"
+        case .negative: "arrowtriangle.down.fill"
         }
     }
 }
