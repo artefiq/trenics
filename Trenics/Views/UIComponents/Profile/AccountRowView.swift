@@ -52,7 +52,7 @@ struct AccountRowView: View {
                     if isSelected {
                         Text("Active")
                             .font(.caption2.bold())
-                            .foregroundStyle(Color("primaryPurple"))
+                            .foregroundStyle(.accentText)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
                             .background(
@@ -65,7 +65,7 @@ struct AccountRowView: View {
                         DemoBadge()
                         Text("Sample data")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                             .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                     } else {
                         Text(
@@ -74,7 +74,7 @@ struct AccountRowView: View {
                             : "Issuer: \(account.issuerId)"
                         )
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                     }
                 }

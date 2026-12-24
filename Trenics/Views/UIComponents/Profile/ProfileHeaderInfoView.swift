@@ -16,8 +16,7 @@ struct ProfileHeaderInfoView: View {
     
     var body: some View {
         HStack() {
-            Text(initials)
-                .textCase(.uppercase)
+            Text(initials.uppercased())
                 .font(.title2)
                 // Two letters in a fixed circle: past this size they'd be cut off.
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
@@ -26,6 +25,7 @@ struct ProfileHeaderInfoView: View {
                 .frame(width: 56, height: 56)
                 .background(Color.primaryPurple)
                 .clipShape(Circle())
+                .accessibilityHidden(true)
             
             VStack(alignment: .leading, spacing: 4) {
                 Text(name)
@@ -36,9 +36,11 @@ struct ProfileHeaderInfoView: View {
                 if let subtitle {
                     Text(subtitle)
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(.textSecondary)
                 }
             }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
             
             Spacer()
         }

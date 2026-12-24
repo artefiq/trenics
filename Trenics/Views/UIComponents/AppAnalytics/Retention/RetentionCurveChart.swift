@@ -39,7 +39,7 @@ struct RetentionCurveChart: View {
             .annotation(position: .top) {
                 Text(point.rate.percentFormatted)
                     .font(.caption2.bold())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
         }
         .chartXAxis {
@@ -50,6 +50,7 @@ struct RetentionCurveChart: View {
                 AxisValueLabel(anchor: .top) {
                     if let day = value.as(Int.self) {
                         Text("D\(day)")
+                            .foregroundStyle(.textSecondary)
                     }
                 }
             }
@@ -60,6 +61,7 @@ struct RetentionCurveChart: View {
                 AxisValueLabel {
                     if let rate = value.as(Double.self) {
                         Text(rate.percentFormatted)
+                            .foregroundStyle(.textSecondary)
                     }
                 }
             }

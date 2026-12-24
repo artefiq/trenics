@@ -33,8 +33,7 @@ struct HeaderView: View {
             NavigationLink {
                 ProfileView(accountsStore: accountsStore)
             } label: {
-                Text(initials)
-                    .textCase(.uppercase)
+                Text(initials.uppercased())
                     .font(.title2)
                     // Two letters in a fixed circle: past this size they'd be cut off.
                     .dynamicTypeSize(...DynamicTypeSize.xLarge)

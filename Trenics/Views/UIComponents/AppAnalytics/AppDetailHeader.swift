@@ -31,7 +31,7 @@ struct AppDetailHeader: View {
                 // were updated this second would be untrue most of the time.
                 Text(Self.freshness(lastUpdated))
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             Spacer(minLength: 0)
         }

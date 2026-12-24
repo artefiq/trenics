@@ -23,6 +23,9 @@ struct ThemesAndReviewsSection: View {
                 action: toggleTranslation
             )
         }
+        .onChange(of: translation.errorMessage) { _, message in
+            if let message { Announce.post(message) }
+        }
     }
 
     @ViewBuilder
@@ -42,7 +45,7 @@ struct ThemesAndReviewsSection: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("“\(translation.display(theme.representativeQuote, id: quoteId))”")
                             .font(.callout.italic())
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                         if translation.hasTranslation(id: quoteId) {
                             TranslatedBadge()
@@ -52,7 +55,7 @@ struct ThemesAndReviewsSection: View {
                 if let message = translation.errorMessage {
                     Text(message)
                         .font(.caption)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(.warningText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 OnDeviceBadge()
@@ -70,6 +73,8 @@ struct ThemesAndReviewsSection: View {
                 if model.filter.isActive {
                     Button("Clear") { model.filter = ReviewFilter() }
                         .font(.caption)
+                        .minimumHitArea()
+                        .accessibilityLabel("Clear filters")
                 }
             }
 

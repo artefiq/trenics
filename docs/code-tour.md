@@ -249,7 +249,11 @@ It's a plain system `List` of accounts with swipe-to-delete and a "+" button, pl
 
 - **Copy goes through the catalog.** A literal passed to `Text`, `Label` or `Button` is picked up on its own. A component that takes copy as a parameter types it `LocalizedStringResource`, not `String`. Text built in code uses `String(localized:)`. Things that aren't copy stay `String`: app names, figures, review text, AI output, and the facts handed to the on-device model, which stay in English.
 - **Refreshing the catalog.** Xcode fills it while you build in the IDE. From the command line, build, then run `xcstringstool sync` over the build's `.stringsdata` files (see the step 10 PR).
-- **VoiceOver.** Cards and rows are one element each, with a label and a spoken value. Decorative icons and chevrons are hidden. Charts label each point and offer an Audio Graph.
+- **VoiceOver.** Cards and rows are one element each, with a label and a spoken value. Decorative icons and chevrons are hidden. Charts use `chartAccessibility(_:)`: one stop with a spoken summary and an Audio Graph. The retention curve labels each point instead. A text field gets an `accessibilityLabel`, because its placeholder isn't a name.
+- **Announcements.** Something that changes without the reader moving (loading finished, an error, a new account) is announced with `announcesLoading` or `Announce.post`.
+- **Colour.** Small text uses `.textSecondary`, `.accentText`, `.positiveText`, `.negativeText`, `.warningText` and `.linkText`, not `.secondary` or `.red`. They pass 4.5:1 in light and dark and have Increase Contrast versions. Charts, icons and large bold text keep the bright colours (`primaryPurple`, `.orange`, `.red`, `.green`), stars use `.starRating`, and sentiment uses `SentimentDonutView.color(for:)`. Colour is never the only difference between two things.
+- **Touch and motion.** Small controls get `minimumHitArea()` (44 pt). Movement checks Reduce Motion.
+- **Last audit.** See [accessibility-audit.md](accessibility-audit.md).
 - **Dynamic Type.** At the accessibility sizes (`dynamicTypeSize.isAccessibilitySize`), side-by-side layouts stack. Things drawn inside a fixed shape (avatar initials, the donut's centre, chart axes) are capped with `.dynamicTypeSize(...)` so they can't overflow it.
 
 ---

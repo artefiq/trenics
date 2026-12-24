@@ -10,7 +10,8 @@ struct ReviewFilterBar: View {
                 ForEach((1...5).reversed(), id: \.self) { stars in
                     FilterChip(
                         label: "\(stars)★",
-                        isSelected: filter.stars == stars
+                        isSelected: filter.stars == stars,
+                        spokenLabel: CountText.stars(stars)
                     ) {
                         filter.stars = filter.stars == stars ? nil : stars
                     }
